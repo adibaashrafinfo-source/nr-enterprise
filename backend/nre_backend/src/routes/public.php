@@ -41,8 +41,8 @@ Router::add('GET', '/public/products/{slug}', 'P', function (Request $r) {
 
 Router::add('GET', '/public/clients', 'P', fn(Request $r) => Response::ok(array_map(fn($c) => ['id' => (int)$c['id'], 'name' => $c['name'], 'logo_url' => Shape::nz($c['logo_url'])],
     Db::all('SELECT id, name, logo_url FROM clients WHERE is_active=1 ORDER BY sort_order, id')), null, 200, true));
-Router::add('GET', '/public/certifications', 'P', fn(Request $r) => Response::ok(array_map(fn($c) => ['id' => (int)$c['id'], 'name' => $c['name'], 'image_url' => $c['logo_url']],
-    Db::all('SELECT id, name, logo_url FROM certifications WHERE is_published=1 ORDER BY sort_order, id')), null, 200, true));
+Router::add('GET', '/public/certifications', 'P', fn(Request $r) => Response::ok(array_map(fn($c) => ['id' => (int)$c['id'], 'name' => $c['name'], 'image_url' => $c['logo_url'], 'description' => $c['description']],
+    Db::all('SELECT id, name, logo_url, description FROM certifications WHERE is_published=1 AND holder_confirmed=1 ORDER BY sort_order, id')), null, 200, true));
 
 Router::add('POST', '/public/enquiries', 'P', function (Request $r) {
     $ip = $r->ip();

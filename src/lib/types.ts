@@ -53,7 +53,7 @@ export interface UnitInput { code: string; name: string; is_active: boolean }
 export interface ProductImportRow { product: ProductInput; variants: VariantInput[] }
 export interface ProductImportResult { created: number; errors: { row: number; message: string; fields?: Record<string, string> }[] }
 export interface Client { id: number; name: string; logo_url: string }
-export interface Certification { id: number; name: string; image_url: string | null }
+export interface Certification { id: number; name: string; image_url: string | null; description?: string | null }
 export interface AdminClient extends Client { sort_order: number; is_active: boolean; permission_confirmed: boolean }
 export type ClientInput = Omit<AdminClient, "id">;
 export interface AdminCertification extends Certification { description: string | null; certificate_number: string | null; is_published: boolean; holder_confirmed: boolean }

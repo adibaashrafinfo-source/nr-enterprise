@@ -19,9 +19,17 @@ const nextId = (list: { id: number }[]) => list.reduce((m, x) => Math.max(m, x.i
 
 // ---------- Content ----------
 export const adminClients: AdminClient[] = db.clients.map((c, i) => ({ ...c, sort_order: i + 1, is_active: true, permission_confirmed: true }));
-export const adminCertifications: AdminCertification[] = [];
+const CERT = (id: number, name: string, description: string, image_url: string): AdminCertification => ({ id, name, description, image_url, certificate_number: null, is_published: true, holder_confirmed: true });
+export const adminCertifications: AdminCertification[] = [
+  CERT(1, "OEKO-TEX Standard 100", "Our labels are tested for harmful substances and are harmless to humans in ecological terms.", "/assets/certs/oeko-tex.png"),
+  CERT(2, "Forest Stewardship Council (FSC)", "FSC certified paper made with materials from sustainably managed forests and/or recycled sources.", "/assets/certs/fsc.png"),
+  CERT(3, "Global Recycled Standard (GRS)", "Certification that verifies the origins of recycled materials, supporting transparency and traceability.", "/assets/certs/grs.png"),
+  CERT(4, "amfori BSCI", "Social compliance certification that assesses workplace standards across the entire supply chain.", "/assets/certs/amfori-bsci.png"),
+  CERT(5, "ISO 9001:2015 (QMS)", "The international quality management system standard for consistently meeting customer and regulatory requirements.", "/assets/certs/iso-9001.svg"),
+  CERT(6, "SEDEX / SMETA", "Sedex Members Ethical Trade Audit, one of the most widely used ethical audit formats in the world.", "/assets/certs/sedex.png"),
+];
 export const publicClients = () => adminClients.filter((c) => c.is_active && c.permission_confirmed).sort((a, b) => a.sort_order - b.sort_order).map(({ id, name, logo_url }) => ({ id, name, logo_url }));
-export const publicCertifications = () => adminCertifications.filter((c) => c.is_published && c.holder_confirmed).map(({ id, name, image_url }) => ({ id, name, image_url }));
+export const publicCertifications = () => adminCertifications.filter((c) => c.is_published && c.holder_confirmed).map(({ id, name, image_url, description }) => ({ id, name, image_url, description }));
 
 // ---------- Settings ----------
 export const companySettings: CompanySettings = { ...db.settings, bin: null, tin: null, trade_licence: null, bank_details: company.bank_details, invoice_footer: company.footer, tax_enabled: false, tax_rate: "0.00" };

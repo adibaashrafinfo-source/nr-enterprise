@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Leaf, ClipboardList, Palette, PackageCheck, ScanLine, Truck, Minimize2, Repeat2, Recycle, Sprout } from "lucide-react";
+import { ArrowRight, Leaf, ShieldCheck, ClipboardList, Palette, PackageCheck, ScanLine, Truck, Minimize2, Repeat2, Recycle, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/nre/SectionHeading";
 import { Reveal } from "@/components/nre/Reveal";
@@ -46,10 +46,35 @@ export function ClientLogos({ marquee = false }: { marquee?: boolean }) {
   if (!marquee) return <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">{clients.map((c) => <div key={c.id} className="group flex aspect-[3/2] items-center justify-center rounded-2xl border bg-card p-6"><img src={c.logo_url} alt={c.name} loading="lazy" className="max-h-20 w-full object-contain grayscale transition-[filter] group-hover:grayscale-0" /></div>)}</div>;
   return <section className="overflow-hidden py-16"><div className="mx-auto max-w-7xl px-4"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow="Our clients" title="Trusted by leading brands" /><Button asChild variant="link"><Link to="/clients">All clients <ArrowRight /></Link></Button></div><div className="client-marquee overflow-hidden"><div className="client-track flex w-max gap-6">{[0, 1].map((copy) => <div key={copy} className="flex shrink-0 gap-6" aria-hidden={copy === 1 ? true : undefined}>{clients.map((c) => <div key={c.id} className="group flex h-28 w-44 items-center justify-center rounded-2xl border p-5"><img src={c.logo_url} alt={copy === 0 ? c.name : ""} loading="lazy" className="max-h-16 w-full object-contain grayscale transition-[filter] group-hover:grayscale-0" /></div>)}</div>)}</div></div></div></section>;
 }
-export function Certifications() {
+export function Certifications({ premium = false }: { premium?: boolean }) {
   const { data: certificates = [] } = useQuery(certificationsQuery());
   if (!certificates.length) return null;
-  return <section className="mx-auto max-w-7xl px-4 py-16"><SectionHeading title="Certifications" /><div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{certificates.map((c) => <div key={c.id} className="rounded-2xl border p-5">{c.image_url && <img src={c.image_url} alt={c.name} loading="lazy" className="mb-4 h-48 w-full object-contain" />}<h3 className="font-semibold">{c.name}</h3></div>)}</div></section>;
+  return <section className={cn("relative overflow-hidden py-14 md:py-20", premium ? "bg-ink-green text-on-dark" : "")}>
+    {premium && <div className="nr-dotted absolute inset-0 opacity-20" aria-hidden />}
+    <div className="relative mx-auto max-w-7xl px-4">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className={cn("text-xs font-semibold uppercase tracking-[0.18em]", premium ? "text-primary" : "text-secondary")}>Certification & compliance</p>
+        <h2 className="mt-3 text-2xl font-bold tracking-tight md:text-4xl">Standards our buyers look for</h2>
+        <p className={cn("mt-3 text-sm md:text-base", premium ? "text-white/75" : "text-muted-foreground")}>Quality, ethical trade and responsible materials, backed by recognised certification schemes.</p>
+      </Reveal>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {certificates.map((c, i) => (
+          <Reveal key={c.id} delay={(i % 3) * 100}>
+            <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card text-card-foreground shadow-soft ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+              <div className="grid h-40 place-items-center border-b bg-white p-6">
+                {c.image_url ? <img src={c.image_url} alt={`${c.name} logo`} loading="lazy" className="max-h-28 w-auto max-w-[80%] object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" /> : <ShieldCheck className="size-12 text-secondary" />}
+              </div>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <span className="mb-3 h-1 w-10 rounded-full bg-primary transition-all duration-300 group-hover:w-16" aria-hidden />
+                <h3 className="font-semibold leading-snug">{c.name}</h3>
+                {c.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.description}</p>}
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>;
 }
 export function ContactCta({ title = "Talk to our team" }: { title?: string }) {
   return <section className="bg-ink-green py-14 text-on-dark"><div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-2xl font-semibold md:text-3xl">{title}</h2><p className="mt-3 text-sm opacity-80">Labels, tags and trims tailored to your brand.</p></div><Button asChild><Link to="/contact">Request a Quote <ArrowRight /></Link></Button></div></section>;

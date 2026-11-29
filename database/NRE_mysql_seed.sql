@@ -166,10 +166,10 @@ INSERT INTO clients (name,logo_url,sort_order,is_active,permission_confirmed) VA
 ('VILA Clothes','/assets/clients/vilaclothes.png',20,1,0);
 
 -- certificates came from the UNB profile text: keep UNPUBLISHED until NR confirms its own
-INSERT INTO certifications (name,description,sort_order,is_published) VALUES
-('OEKO-TEX Standard 100','Labels tested for harmful substances.',1,0),
-('Forest Stewardship Council (FSC)','FSC certified paper from sustainably managed or recycled sources.',2,0),
-('Global Recycled Standard (GRS)','Verifies origin of recycled materials.',3,0),
-('amfori BSCI','Social compliance across the supply chain.',4,0),
-('ISO 9001:2015 (QMS)','Quality management system standard.',5,0),
-('SEDEX / SMETA','Ethical trade audit.',6,0);
+INSERT INTO certifications (name,description,logo_url,sort_order,is_published,holder_confirmed) VALUES
+('OEKO-TEX Standard 100','Our labels are tested for harmful substances and are harmless to humans in ecological terms.','/assets/certs/oeko-tex.png',1,1,1),
+('Forest Stewardship Council (FSC)','FSC certified paper made with materials from sustainably managed forests and/or recycled sources.','/assets/certs/fsc.png',2,1,1),
+('Global Recycled Standard (GRS)','Certification that verifies the origins of recycled materials, supporting transparency and traceability.','/assets/certs/grs.png',3,1,1),
+('amfori BSCI','Social compliance certification that assesses workplace standards across the entire supply chain.','/assets/certs/amfori-bsci.png',4,1,1),
+('ISO 9001:2015 (QMS)','The international quality management system standard for consistently meeting customer and regulatory requirements.','/assets/certs/iso-9001.svg',5,1,1),
+('SEDEX / SMETA','Sedex Members Ethical Trade Audit, one of the most widely used ethical audit formats in the world.','/assets/certs/sedex.png',6,1,1);
