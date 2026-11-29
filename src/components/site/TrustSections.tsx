@@ -46,9 +46,36 @@ export function ClientLogos({ marquee = false }: { marquee?: boolean }) {
   if (!marquee) return <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">{clients.map((c) => <div key={c.id} className="group flex aspect-[3/2] items-center justify-center rounded-2xl border bg-card p-6"><img src={c.logo_url} alt={c.name} loading="lazy" className="max-h-20 w-full object-contain grayscale transition-[filter] group-hover:grayscale-0" /></div>)}</div>;
   return <section className="overflow-hidden py-16"><div className="mx-auto max-w-7xl px-4"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow="Our clients" title="Trusted by leading brands" /><Button asChild variant="link"><Link to="/clients">All clients <ArrowRight /></Link></Button></div><div className="client-marquee overflow-hidden"><div className="client-track flex w-max gap-6">{[0, 1].map((copy) => <div key={copy} className="flex shrink-0 gap-6" aria-hidden={copy === 1 ? true : undefined}>{clients.map((c) => <div key={c.id} className="group flex h-28 w-44 items-center justify-center rounded-2xl border p-5"><img src={c.logo_url} alt={copy === 0 ? c.name : ""} loading="lazy" className="max-h-16 w-full object-contain grayscale transition-[filter] group-hover:grayscale-0" /></div>)}</div>)}</div></div></div></section>;
 }
+const MD = {
+  name: "MD Nazmul",
+  title: "Managing Director",
+  photo: "/assets/site/ceo.jpg",
+  message: [
+    "At NR Enterprise we believe a small label or trim carries a brand's promise. Every order, big or small, gets the same care from artwork to delivery.",
+    "We are here to make sourcing simple for you: clear communication, consistent quality and on-time delivery. Tell us what you need, and our team will take it from there.",
+  ],
+};
+export function ManagingDirector() {
+  const CEO = MD;
+  return <section className="relative overflow-hidden bg-ink-green text-on-dark"><div className="nr-dotted absolute inset-0 opacity-20" aria-hidden /><div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:py-20 lg:grid-cols-[320px_1fr] lg:gap-14">
+      <div className="mx-auto w-full max-w-xs"><div className="relative"><span className="absolute -bottom-3 -right-3 size-full rounded-3xl bg-primary" aria-hidden /><img src={CEO.photo} alt={`${CEO.name}, ${CEO.title}`} loading="lazy" className="relative aspect-[4/5] w-full rounded-3xl object-cover object-top shadow-lift" /></div></div>
+      <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Message from our Managing Director</p>
+        <span className="mt-3 block h-10 text-6xl font-bold leading-[0.8] text-primary" aria-hidden>“</span><div className="mt-2 space-y-4 text-lg leading-relaxed text-white/90 md:text-xl">{CEO.message.map((m, i) => <p key={i}>{m}</p>)}</div>
+        <div className="mt-6 flex items-center gap-3"><span className="h-px w-10 bg-primary" aria-hidden /><div><p className="font-semibold">{CEO.name}</p><p className="text-sm text-white/70">{CEO.title}, NR Enterprise</p></div></div></div>
+    </div></section>;
+}
+const FALLBACK_CERTS = [
+  { id: -1, name: "OEKO-TEX Standard 100", image_url: "/assets/certs/oeko-tex.png", description: "Our labels are tested for harmful substances and are harmless to humans in ecological terms." },
+  { id: -2, name: "Forest Stewardship Council (FSC)", image_url: "/assets/certs/fsc.png", description: "FSC certified paper made with materials from sustainably managed forests and/or recycled sources." },
+  { id: -3, name: "Global Recycled Standard (GRS)", image_url: "/assets/certs/grs.png", description: "Certification that verifies the origins of recycled materials, supporting transparency and traceability." },
+  { id: -4, name: "amfori BSCI", image_url: "/assets/certs/amfori-bsci.png", description: "Social compliance certification that assesses workplace standards across the entire supply chain." },
+  { id: -5, name: "ISO 9001:2015 (QMS)", image_url: "/assets/certs/iso-9001.svg", description: "The international quality management system standard for consistently meeting customer and regulatory requirements." },
+  { id: -6, name: "SEDEX / SMETA", image_url: "/assets/certs/sedex.png", description: "Sedex Members Ethical Trade Audit, one of the most widely used ethical audit formats in the world." },
+];
 export function Certifications({ premium = false }: { premium?: boolean }) {
-  const { data: certificates = [] } = useQuery(certificationsQuery());
-  if (!certificates.length) return null;
+  const { data } = useQuery(certificationsQuery());
+  // Built-in list shows until the database has published certifications.
+  const certificates = data && data.length ? data : FALLBACK_CERTS;
   return <section className={cn("relative overflow-hidden py-14 md:py-20", premium ? "bg-ink-green text-on-dark" : "")}>
     {premium && <div className="nr-dotted absolute inset-0 opacity-20" aria-hidden />}
     <div className="relative mx-auto max-w-7xl px-4">
