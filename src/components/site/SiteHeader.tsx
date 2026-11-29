@@ -38,7 +38,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-20">
-        <Link to="/" aria-label="NR Enterprise home"><Logo className="h-10 md:h-12" /></Link>
+        <Link to="/" aria-label="NR Enterprise OPC home"><Logo className="h-10 md:h-12" /></Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium lg:flex" aria-label="Main">
           <Link to="/" className="hover:text-secondary" activeOptions={{ exact: true }} activeProps={{ className: "text-secondary" }}>Home</Link>

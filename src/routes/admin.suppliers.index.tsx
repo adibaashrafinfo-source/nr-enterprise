@@ -14,7 +14,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { Supplier } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/suppliers/")({
-  head: () => noIndexPageHead("Suppliers — NR Enterprise Admin", "Manage NR Enterprise suppliers, purchases and payables."),
+  head: () => noIndexPageHead("Suppliers — NR Enterprise OPC Admin", "Manage NR Enterprise OPC suppliers, purchases and payables."),
   component: SupplierList,
 });
 

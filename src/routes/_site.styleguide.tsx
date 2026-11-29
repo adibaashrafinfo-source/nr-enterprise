@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_site/styleguide")({
-  head: () => noIndexPageHead("Styleguide — NR Enterprise", "NR Enterprise brand colours, typography and interface components."),
+  head: () => noIndexPageHead("Styleguide — NR Enterprise OPC", "NR Enterprise OPC brand colours, typography and interface components."),
   component: Styleguide,
 });
 
@@ -31,7 +31,7 @@ function Styleguide() {
   const products = useQuery({ queryKey: ["public", "products", "styleguide"], queryFn: () => publicApi.products({ per_page: 48 }) });
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12">
-      <SectionHeading eyebrow="Design system" title="NR Enterprise styleguide" description="Tokens and components used across the website and admin." />
+      <SectionHeading eyebrow="Design system" title="NR Enterprise OPC styleguide" description="Tokens and components used across the website and admin." />
 
       <section className="space-y-4">
         <h3 className="font-semibold">Colours</h3>

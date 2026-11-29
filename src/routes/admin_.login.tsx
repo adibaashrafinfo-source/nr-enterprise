@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api";
 import { USE_MOCK } from "@/config/flags";
 import { noIndexPageHead } from "@/lib/seo";
 
-const HEAD = noIndexPageHead("Sign in — NR Enterprise Admin", "Sign in to manage NR Enterprise products, stock, customers and enquiries.");
+const HEAD = noIndexPageHead("Sign in — NR Enterprise OPC Admin", "Sign in to manage NR Enterprise OPC products, stock, customers and enquiries.");
 
 export const Route = createFileRoute("/admin_/login")({
   head: () => ({ ...HEAD, meta: [...HEAD.meta, { name: "robots", content: "noindex" }] }),

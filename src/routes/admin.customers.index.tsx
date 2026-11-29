@@ -19,7 +19,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { Customer, CustomerDue } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/customers/")({
-  head: () => noIndexPageHead("Customers — NR Enterprise Admin", "Review customer records and balances in the NR Enterprise workspace."),
+  head: () => noIndexPageHead("Customers — NR Enterprise OPC Admin", "Review customer records and balances in the NR Enterprise OPC workspace."),
   component: CustomerList,
 });
 

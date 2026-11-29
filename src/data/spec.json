@@ -1,6 +1,6 @@
 {
   "meta": {
-    "project": "NR Enterprise website + admin inventory system",
+    "project": "NR Enterprise OPC website + admin inventory system",
     "version": "2.0 (cPanel + PHP + MySQL)",
     "date": "2026-11-22",
     "prepared_by": "Abrar IT",
@@ -25,7 +25,7 @@
     ]
   },
   "brand": {
-    "name": "NR Enterprise",
+    "name": "NR Enterprise OPC",
     "tagline": "All Kinds of Garments Accessories",
     "logo": {
       "full_on_light": "/assets/brand/nr-logo-full.png",
@@ -128,7 +128,7 @@
     }
   },
   "company": {
-    "legal_display_name": "NR Enterprise",
+    "legal_display_name": "NR Enterprise OPC",
     "positioning": "An ultimate garments trims & accessories manufacturer & exporter",
     "positioning_note": "Updated profile cover says 'manufacturer & exporter' (the earlier profile said 'supplier'). Use 'Garments Trims & Accessories' on the site until NR confirms whether it manufactures in-house.",
     "promise": "We synchronize supply with demand",

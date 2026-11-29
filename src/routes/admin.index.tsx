@@ -14,7 +14,7 @@ import { formatBDT, formatQty, subMoney } from "@/lib/money";
 import { dashboardSummaryQuery, lowStockQuery, newEnquiriesQuery, recentInvoicesQuery, salesByDayQuery } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
 
-const HEAD = pageHead("Dashboard — NR Enterprise Admin", "Review sales, customer dues, stock alerts, invoices and new enquiries in the NR Enterprise workspace.");
+const HEAD = pageHead("Dashboard — NR Enterprise OPC Admin", "Review sales, customer dues, stock alerts, invoices and new enquiries in the NR Enterprise OPC workspace.");
 const chartConfig: ChartConfig = { total: { label: "Sales", color: "var(--color-chart-1)" } };
 
 export const Route = createFileRoute("/admin/")({

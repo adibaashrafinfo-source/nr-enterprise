@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="nr-dotted pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pt-14 pb-10 md:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
-          <div className="flex items-center gap-3"><Logo variant="mark" className="size-12" /><div><p className="text-lg font-semibold">NR Enterprise</p><p className="text-sm opacity-75">{s?.tagline}</p></div></div>
+          <div className="flex items-center gap-3"><Logo variant="mark" className="size-12" /><div><p className="text-lg font-semibold">NR Enterprise OPC</p><p className="text-sm opacity-75">{s?.tagline}</p></div></div>
           <ul className="mt-6 space-y-2 text-sm opacity-85">
             {s?.address && <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" />{s.address}</li>}
             {s?.phones.map((p) => <li key={p}><a href={telHref(p)} className="flex gap-2 hover:underline"><Phone className="mt-0.5 size-4 shrink-0" />{p}</a></li>)}
@@ -51,7 +51,7 @@ export function SiteFooter() {
       </div>
       <div className="relative border-t border-on-dark/15">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-5 pb-24 text-xs opacity-70 md:pb-5">
-          <p>© {new Date().getFullYear()} NR Enterprise. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} NR Enterprise OPC. All rights reserved.</p>
           <Link to="/admin/login" className="hover:underline">Admin login</Link>
         </div>
       </div>

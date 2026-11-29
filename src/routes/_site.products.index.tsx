@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 const PER_PAGE = 12;
-const TITLE = "Products — Labels, Tags & Trims | NR Enterprise";
+const TITLE = "Products — Labels, Tags & Trims | NR Enterprise OPC";
 const DESC = "Browse 19 garment trims and accessories: woven and care labels, hangtags, barcode and RFID labels, sewing thread, elastic, drawcords and buttons.";
 
 interface Search { q?: string; category?: string; page?: number }

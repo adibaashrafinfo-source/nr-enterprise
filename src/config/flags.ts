@@ -1,4 +1,4 @@
-// Blocks that exist in code but stay hidden until NR Enterprise confirms the content.
+// Blocks that exist in code but stay hidden until NR Enterprise OPC confirms the content.
 export const SHOW_CAPACITY = false;
 export const SHOW_STATS = false;
 

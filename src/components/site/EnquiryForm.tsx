@@ -51,7 +51,7 @@ export function EnquiryForm({ compact = false, product, sample = false }: { comp
     {errors[name] && <p id={`${id}-${name}-error`} className="text-xs text-destructive">{errors[name]?.message}</p>}
   </div>;
   if (requestId !== null) {
-    const whatsapp = waHref(settings?.whatsapp, `Hello NR Enterprise, following up on quote request #${requestId}.`);
+    const whatsapp = waHref(settings?.whatsapp, `Hello NR Enterprise OPC, following up on quote request #${requestId}.`);
     return <div role="status" className="space-y-5 py-8 text-center">
       <CheckCircle2 className="mx-auto size-12 text-secondary" />
       <h3 className="text-2xl font-semibold">Thank you for your enquiry!</h3>

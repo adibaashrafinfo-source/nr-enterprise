@@ -8,7 +8,7 @@ import { Logo } from "@/components/nre/Logo";
 import { authApi } from "@/lib/api";
 import { noIndexPageHead } from "@/lib/seo";
 
-const HEAD = noIndexPageHead("Forgot password — NR Enterprise Admin", "Request a password reset link for your NR Enterprise workspace account.");
+const HEAD = noIndexPageHead("Forgot password — NR Enterprise OPC Admin", "Request a password reset link for your NR Enterprise OPC workspace account.");
 
 export const Route = createFileRoute("/admin_/forgot-password")({
   head: () => ({ ...HEAD, meta: [...HEAD.meta, { name: "robots", content: "noindex" }] }),

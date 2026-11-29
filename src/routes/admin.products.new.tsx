@@ -4,7 +4,7 @@ import { useCatalogueAccess } from "@/components/catalogue/shared";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/products/new")({
-  head: () => noIndexPageHead("New product — NR Enterprise Admin", "Add a new product to the NR Enterprise catalogue."),
+  head: () => noIndexPageHead("New product — NR Enterprise OPC Admin", "Add a new product to the NR Enterprise OPC catalogue."),
   component: NewProduct,
 });
 

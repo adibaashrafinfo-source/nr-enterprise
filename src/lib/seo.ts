@@ -10,8 +10,8 @@ export const pageHead = (title: string, description: string, path?: string) => (
   meta: [
     { title }, { name: "description", content: description },
     { property: "og:title", content: title }, { property: "og:description", content: description },
-    { property: "og:type", content: "website" }, { property: "og:site_name", content: "NR Enterprise" }, { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:image", content: ogImageUrl() }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "NR Enterprise — All Kinds of Garments Accessories" }, { name: "twitter:image", content: ogImageUrl() },
+    { property: "og:type", content: "website" }, { property: "og:site_name", content: "NR Enterprise OPC" }, { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: ogImageUrl() }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "NR Enterprise OPC — All Kinds of Garments Accessories" }, { name: "twitter:image", content: ogImageUrl() },
     ...(path ? [{ property: "og:url", content: canonicalUrl(path) }] : []),
   ],
   links: path ? [{ rel: "canonical", href: canonicalUrl(path) }] : [],

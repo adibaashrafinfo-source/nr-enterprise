@@ -16,7 +16,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { AdminProductSummary } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/products/")({
-  head: () => noIndexPageHead("Products — NR Enterprise Admin", "Manage the NR Enterprise product catalogue, variants and website visibility."),
+  head: () => noIndexPageHead("Products — NR Enterprise OPC Admin", "Manage the NR Enterprise OPC product catalogue, variants and website visibility."),
   component: ProductList,
 });
 

@@ -5,10 +5,10 @@ const seo = readFileSync("src/lib/seo.ts", "utf8");
 const site = (process.env.OG_SITE_URL || /SITE_URL = "([^"]+)"/.exec(seo)?.[1] || "").replace(/\/$/, "");
 const file = "dist/client/index.html";
 let html = readFileSync(file, "utf8");
-const title = "NR Enterprise — All Kinds of Garments Accessories";
+const title = "NR Enterprise OPC — All Kinds of Garments Accessories";
 const desc = "Labels, tags, stickers and trims for garment factories, buying houses and brands. Woven labels, hangtags, thread, elastic, drawcords and buttons from Dhaka.";
 const tags = [
-  ["property", "og:title", title], ["property", "og:description", desc], ["property", "og:site_name", "NR Enterprise"], ["property", "og:url", `${site}/`],
+  ["property", "og:title", title], ["property", "og:description", desc], ["property", "og:site_name", "NR Enterprise OPC"], ["property", "og:url", `${site}/`],
   ["property", "og:image", `${site}/assets/brand/og-banner.png`], ["property", "og:image:width", "1200"], ["property", "og:image:height", "630"],
   ["property", "og:image:alt", title], ["name", "twitter:image", `${site}/assets/brand/og-banner.png`], ["name", "twitter:title", title], ["name", "twitter:description", desc],
 ];

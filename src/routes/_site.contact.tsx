@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_site/contact")({
     if (Number(s["sample"]) === 1) out.sample = 1;
     return out;
   },
-  head: () => pageHead("Contact & Request a Quote — NR Enterprise", "Request a quote or sample for labels, tags and trims. Contact NR Enterprise in Uttarkhan, Dhaka by phone, email or WhatsApp.", "/contact"),
+  head: () => pageHead("Contact & Request a Quote — NR Enterprise OPC", "Request a quote or sample for labels, tags and trims. Contact NR Enterprise OPC in Uttarkhan, Dhaka by phone, email or WhatsApp.", "/contact"),
   component: Contact,
 });
 function Contact() {
@@ -30,7 +30,7 @@ function Contact() {
   const whatsapp = waHref(settings?.whatsapp);
   return <><PageBanner title="Contact & Request a Quote" text="Tell us about your next order. Our team is ready to help with artwork, samples and options." />
     <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-[1fr_1.6fr]">
-      <aside><h2 className="text-2xl font-semibold">Let's talk</h2><p className="mt-3 text-sm text-muted-foreground">NR Enterprise · All Kinds of Garments Accessories</p><div className="mt-8 space-y-7">
+      <aside><h2 className="text-2xl font-semibold">Let's talk</h2><p className="mt-3 text-sm text-muted-foreground">NR Enterprise OPC · All Kinds of Garments Accessories</p><div className="mt-8 space-y-7">
         {settings?.address && <div className="flex gap-4"><MapPin className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Visit us</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{settings.address}</p></div></div>}
         {!!settings?.phones.length && <div className="flex gap-4"><Phone className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Call us</h3>{settings.phones.map((p) => <a key={p} href={telHref(p)} className="mt-2 block text-sm hover:underline">{p}</a>)}</div></div>}
         <div className="flex gap-4"><Mail className="mt-1 size-5 shrink-0 text-secondary" /><div className="min-w-0 flex-1"><h3 className="font-semibold">Email</h3>
@@ -40,6 +40,6 @@ function Contact() {
       </div></aside>
       <div><h2 className="mb-6 text-2xl font-semibold">Request a quote</h2>{isLoading ? <p className="text-muted-foreground">Loading products…</p> : <EnquiryForm key={`${search.product ?? ""}-${search.sample ?? 0}`} product={product} sample={search.sample === 1} />}</div>
     </section>
-    <section className="border-t bg-cream"><div className="mx-auto max-w-7xl px-4 py-12">{settings?.map_embed_url ? <iframe src={settings.map_embed_url} title="NR Enterprise location" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full rounded-2xl border" /> : <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border bg-background p-8 text-center"><MapPin className="size-8 text-secondary" /><h2 className="text-xl font-semibold">Find us in Uttarkhan, Dhaka</h2><p className="max-w-lg text-sm text-muted-foreground">{settings?.address}</p><p className="text-sm text-muted-foreground">Call our team for directions.</p></div>}</div></section>
+    <section className="border-t bg-cream"><div className="mx-auto max-w-7xl px-4 py-12">{settings?.map_embed_url ? <iframe src={settings.map_embed_url} title="NR Enterprise OPC location" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full rounded-2xl border" /> : <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border bg-background p-8 text-center"><MapPin className="size-8 text-secondary" /><h2 className="text-xl font-semibold">Find us in Uttarkhan, Dhaka</h2><p className="max-w-lg text-sm text-muted-foreground">{settings?.address}</p><p className="text-sm text-muted-foreground">Call our team for directions.</p></div>}</div></section>
   </>;
 }

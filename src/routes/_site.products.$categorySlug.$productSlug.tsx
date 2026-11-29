@@ -32,9 +32,9 @@ export const Route = createFileRoute("/_site/products/$categorySlug/$productSlug
   },
   head: ({ loaderData, params }) => {
     const links = [{ rel: "canonical", href: canonicalUrl(`/products/${params.categorySlug}/${params.productSlug}`) }];
-    if (!loaderData) return { meta: [{ title: "Product — NR Enterprise" }, { name: "description", content: "Garment trims and accessories from NR Enterprise." }, { property: "og:title", content: "Product — NR Enterprise" }, { property: "og:description", content: "Garment trims and accessories from NR Enterprise." }, { property: "og:type", content: "product" }, { property: "og:image", content: ogImageUrl() }, { name: "twitter:image", content: ogImageUrl() }, { name: "twitter:card", content: "summary_large_image" }], links };
-    const title = `${loaderData.name} (${loaderData.code}) — NR Enterprise`;
-    const jsonLd = { "@context": "https://schema.org", "@type": "Product", name: loaderData.name, sku: loaderData.code, description: loaderData.description, category: loaderData.category, ...(loaderData.image ? { image: loaderData.image } : {}), brand: { "@type": "Organization", name: "NR Enterprise" } };
+    if (!loaderData) return { meta: [{ title: "Product — NR Enterprise OPC" }, { name: "description", content: "Garment trims and accessories from NR Enterprise OPC." }, { property: "og:title", content: "Product — NR Enterprise OPC" }, { property: "og:description", content: "Garment trims and accessories from NR Enterprise OPC." }, { property: "og:type", content: "product" }, { property: "og:image", content: ogImageUrl() }, { name: "twitter:image", content: ogImageUrl() }, { name: "twitter:card", content: "summary_large_image" }], links };
+    const title = `${loaderData.name} (${loaderData.code}) — NR Enterprise OPC`;
+    const jsonLd = { "@context": "https://schema.org", "@type": "Product", name: loaderData.name, sku: loaderData.code, description: loaderData.description, category: loaderData.category, ...(loaderData.image ? { image: loaderData.image } : {}), brand: { "@type": "Organization", name: "NR Enterprise OPC" } };
     const shareImg = loaderData.image ? (loaderData.image.startsWith("http") ? loaderData.image : `${SITE_URL}${loaderData.image}`) : ogImageUrl();
     return {
       meta: [{ title }, { name: "description", content: loaderData.description }, { property: "og:title", content: title }, { property: "og:description", content: loaderData.description }, { property: "og:type", content: "product" }, { property: "og:image", content: shareImg }, { name: "twitter:image", content: shareImg }, { name: "twitter:card", content: "summary_large_image" }],
@@ -62,7 +62,7 @@ function ProductView({ p }: { p: PublicProduct }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
   const img = p.images[active] ?? p.images[0];
-  const wa = waHref(s?.whatsapp, `Hello NR Enterprise, I'm interested in ${p.name} (${p.code}).`);
+  const wa = waHref(s?.whatsapp, `Hello NR Enterprise OPC, I'm interested in ${p.name} (${p.code}).`);
 
   const specs = p.specs as { fields?: string[]; finishing?: string[] } & Record<string, unknown>;
   const optionLists = Object.entries(specs).filter(([k, v]) => k !== "fields" && k !== "finishing" && Array.isArray(v)) as [string, string[]][];

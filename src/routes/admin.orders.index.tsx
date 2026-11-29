@@ -13,7 +13,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { OrderStatus, SalesOrder } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/orders/")({
-  head: () => noIndexPageHead("Sales orders — NR Enterprise Admin", "Quotations and sales orders in the NR Enterprise workspace."),
+  head: () => noIndexPageHead("Sales orders — NR Enterprise OPC Admin", "Quotations and sales orders in the NR Enterprise OPC workspace."),
   component: OrderList,
 });
 

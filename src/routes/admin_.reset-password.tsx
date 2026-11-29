@@ -8,7 +8,7 @@ import { Logo } from "@/components/nre/Logo";
 import { ApiError, authApi } from "@/lib/api";
 import { noIndexPageHead } from "@/lib/seo";
 
-const HEAD = noIndexPageHead("Reset password — NR Enterprise Admin", "Set a new password for your NR Enterprise workspace account.");
+const HEAD = noIndexPageHead("Reset password — NR Enterprise OPC Admin", "Set a new password for your NR Enterprise OPC workspace account.");
 
 export const Route = createFileRoute("/admin_/reset-password")({
   validateSearch: (search: Record<string, unknown>) => ({ token: typeof search["token"] === "string" ? search["token"] : "" }),

@@ -15,7 +15,7 @@ import { stockQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/stock/opening")({
-  head: () => noIndexPageHead("Opening stock — NR Enterprise Admin", "Enter starting stock quantities and purchase costs for NR Enterprise variants."),
+  head: () => noIndexPageHead("Opening stock — NR Enterprise OPC Admin", "Enter starting stock quantities and purchase costs for NR Enterprise OPC variants."),
   component: OpeningStock,
 });
 

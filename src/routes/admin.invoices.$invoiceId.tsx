@@ -19,7 +19,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { SalesLine } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/invoices/$invoiceId")({
-  head: () => noIndexPageHead("Invoice — NR Enterprise Admin", "View, confirm, collect payment and print an invoice."),
+  head: () => noIndexPageHead("Invoice — NR Enterprise OPC Admin", "View, confirm, collect payment and print an invoice."),
   component: InvoicePage,
 });
 

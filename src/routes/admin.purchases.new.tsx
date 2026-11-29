@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/purchases/new")({
     ...(Number(s["supplier_id"]) > 0 ? { supplier_id: Number(s["supplier_id"]) } : {}),
     ...(typeof s["lines"] === "string" && s["lines"] ? { lines: s["lines"] } : {}),
   }),
-  head: () => noIndexPageHead("New purchase order — NR Enterprise Admin", "Create a purchase order for a supplier."),
+  head: () => noIndexPageHead("New purchase order — NR Enterprise OPC Admin", "Create a purchase order for a supplier."),
   component: NewPurchase,
 });
 

@@ -8,7 +8,7 @@ const c = spec.company.contact;
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "NR Enterprise",
+  name: "NR Enterprise OPC",
   description: spec.brand.tagline,
   logo: "/assets/brand/nr-logo-full.png",
   email: c.email,

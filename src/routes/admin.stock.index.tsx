@@ -15,7 +15,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { StockRow } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/stock/")({
-  head: () => noIndexPageHead("Stock — NR Enterprise Admin", "Review NR Enterprise inventory balances, stock levels and movements."),
+  head: () => noIndexPageHead("Stock — NR Enterprise OPC Admin", "Review NR Enterprise OPC inventory balances, stock levels and movements."),
   component: StockOverview,
 });
 

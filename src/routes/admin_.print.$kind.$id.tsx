@@ -15,7 +15,7 @@ type Party = Pick<Customer, "name" | "billing_address" | "area" | "phone" | "bin
 const supplierParty = (s: Supplier): Party => ({ name: s.name, billing_address: s.address, area: null, phone: s.phone, bin: null });
 
 export const Route = createFileRoute("/admin_/print/$kind/$id")({
-  head: () => noIndexPageHead("Print — NR Enterprise", "Printable NR Enterprise document."),
+  head: () => noIndexPageHead("Print — NR Enterprise OPC", "Printable NR Enterprise OPC document."),
   component: PrintPage,
 });
 
@@ -92,7 +92,7 @@ function PrintPage() {
       <article className="print-sheet mx-auto w-full max-w-[210mm] bg-card p-[12mm] text-[12px] leading-snug text-card-foreground shadow-sm print:shadow-none" style={{ fontFamily: "Poppins, 'Hind Siliguri', sans-serif" }}>
         <header className="flex justify-between gap-6 border-b pb-4">
           <div className="flex gap-3">
-            <img src={d.company.logo_url} alt="NR Enterprise" className="h-14 w-14 object-contain" />
+            <img src={d.company.logo_url} alt="NR Enterprise OPC" className="h-14 w-14 object-contain" />
             <div><p className="text-base font-bold">{d.company.company_name}</p><p className="max-w-[80mm]">{d.company.address}</p>
               <p>{d.company.phones.join(", ")}</p><p>{d.company.emails.join(", ")}{d.company.bin ? ` · BIN: ${d.company.bin}` : ""}</p></div>
           </div>

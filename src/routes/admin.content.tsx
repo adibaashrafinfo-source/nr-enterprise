@@ -20,7 +20,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { AdminCertification, AdminClient, CertificationInput, ClientInput } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/content")({
-  head: () => noIndexPageHead("Website content — NR Enterprise Admin", "Manage public-facing NR Enterprise client and website content."),
+  head: () => noIndexPageHead("Website content — NR Enterprise OPC Admin", "Manage public-facing NR Enterprise OPC client and website content."),
   component: Content,
 });
 
@@ -111,7 +111,7 @@ function Certifications() {
   return (
     <div className="space-y-3">
       <div className="flex justify-end"><Button onClick={() => setEdit("new")}><Plus className="size-4" /> Add certification</Button></div>
-      {(q.data ?? []).length === 0 ? <EmptyState title="No certifications" description="Only add certificates NR Enterprise actually holds." /> : (
+      {(q.data ?? []).length === 0 ? <EmptyState title="No certifications" description="Only add certificates NR Enterprise OPC actually holds." /> : (
         <ul className="divide-y rounded-2xl border bg-card">{(q.data ?? []).map((c) => (
           <li key={c.id} className="flex items-center gap-4 p-3">
             {c.image_url ? <img src={c.image_url} alt="" className="size-12 rounded-lg border object-contain" /> : <div className="size-12 rounded-lg bg-muted" />}
@@ -127,7 +127,7 @@ function Certifications() {
           <Field id="ce-desc" label="Description"><Textarea id="ce-desc" value={f.description ?? ""} onChange={(e) => setF({ ...f, description: e.target.value || null })} /></Field>
           <Field id="ce-logo" label="Logo"><LogoInput value={f.image_url ?? ""} onChange={(v) => setF({ ...f, image_url: v })} /></Field>
           <label className="flex items-center gap-2 text-sm"><Switch checked={f.is_published} onCheckedChange={(v) => setF({ ...f, is_published: v })} /> Publish on website</label>
-          {f.is_published && <label className="flex items-start gap-2 rounded-xl border p-3 text-sm"><Checkbox checked={f.holder_confirmed} onCheckedChange={(v) => setF({ ...f, holder_confirmed: v === true })} className="mt-0.5" /> I confirm NR Enterprise holds this certificate</label>}
+          {f.is_published && <label className="flex items-start gap-2 rounded-xl border p-3 text-sm"><Checkbox checked={f.holder_confirmed} onCheckedChange={(v) => setF({ ...f, holder_confirmed: v === true })} className="mt-0.5" /> I confirm NR Enterprise OPC holds this certificate</label>}
           {errors["holder_confirmed"] && <p className="text-sm text-destructive">{errors["holder_confirmed"]}</p>}
         </FormDialog>
       )}

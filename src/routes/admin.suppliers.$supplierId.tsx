@@ -20,7 +20,7 @@ import { METHODS } from "@/components/sales/InvoiceDialogs";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/suppliers/$supplierId")({
-  head: () => noIndexPageHead("Supplier — NR Enterprise Admin", "Supplier profile, purchases, payments and ledger."),
+  head: () => noIndexPageHead("Supplier — NR Enterprise OPC Admin", "Supplier profile, purchases, payments and ledger."),
   component: SupplierProfile,
 });
 

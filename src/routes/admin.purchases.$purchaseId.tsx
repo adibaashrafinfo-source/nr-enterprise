@@ -19,7 +19,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { PurchaseItem, PurchaseStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/purchases/$purchaseId")({
-  head: () => noIndexPageHead("Purchase order — NR Enterprise Admin", "Receive goods, return items and pay the supplier for a purchase order."),
+  head: () => noIndexPageHead("Purchase order — NR Enterprise OPC Admin", "Receive goods, return items and pay the supplier for a purchase order."),
   component: PurchasePage,
 });
 

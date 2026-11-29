@@ -7,7 +7,7 @@ import { useQuote } from "./QuoteDrawer";
 export function ContactFloaters() {
   const { data: s } = useQuery(settingsQuery());
   const { openQuote } = useQuote();
-  const wa = waHref(s?.whatsapp, "Hello NR Enterprise, I'd like a quote.");
+  const wa = waHref(s?.whatsapp, "Hello NR Enterprise OPC, I'd like a quote.");
   const phone = s?.phones[0];
   return (
     <>

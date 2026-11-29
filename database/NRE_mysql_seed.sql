@@ -10,7 +10,7 @@ INSERT INTO doc_counters (doc_type,prefix,last_number,padding) VALUES ('invoice'
 
 INSERT INTO units (code,name,pcs_per_unit) VALUES ('pcs','Piece',1),('dozen','Dozen',12),('gross','Gross',144),('thousand','Thousand',1000),('roll','Roll',NULL),('cone','Cone',NULL),('kg','Kilogram',NULL),('yard','Yard',NULL),('metre','Metre',NULL);
 
-INSERT INTO company_settings (id,company_name,tagline,address,phones,emails,whatsapp,logo_url,invoice_footer) VALUES (1,'NR Enterprise','All Kinds of Garments Accessories','House # 375/C, Chanpara, Uttarkhan, Dhaka-1230, Bangladesh','["+8801876584213", "+8801648886936"]','["info@nrenterpriseopc.com", "razwan@nrenterpriseopc.com", "Shathi@nrenterpriseopc.com", "cs@nrenterpriseopc.com", "saymun@nrenterpriseopc.com", "nazmul@nrenterpriseopc.com"]','+8801876584213','/assets/brand/nr-logo-full.png','Thank you for your business.');
+INSERT INTO company_settings (id,company_name,tagline,address,phones,emails,whatsapp,logo_url,invoice_footer) VALUES (1,'NR Enterprise OPC','All Kinds of Garments Accessories','House # 375/C, Chanpara, Uttarkhan, Dhaka-1230, Bangladesh','["+8801876584213", "+8801648886936"]','["info@nrenterpriseopc.com", "razwan@nrenterpriseopc.com", "Shathi@nrenterpriseopc.com", "cs@nrenterpriseopc.com", "saymun@nrenterpriseopc.com", "nazmul@nrenterpriseopc.com"]','+8801876584213','/assets/brand/nr-logo-full.png','Thank you for your business.');
 
 INSERT INTO categories (slug,name,description,image_url,sort_order) VALUES ('labels','Labels','Fabric identification sewn into garments: woven, printed care and screen printed labels.','/assets/products/woven-labels/woven-labels-1.jpg',1);
 

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_site/products/$categorySlug/")({
     return { name: cat.name, description: cat.description, image: cat.image_url };
   },
   head: ({ loaderData, params }) => {
-    const title = loaderData ? `${loaderData.name} — NR Enterprise` : "Product category — NR Enterprise";
+    const title = loaderData ? `${loaderData.name} — NR Enterprise OPC` : "Product category — NR Enterprise OPC";
     const desc = loaderData?.description ?? "Garment trims and accessories by category.";
     return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }], links: [{ rel: "canonical", href: canonicalUrl(`/products/${params.categorySlug}`) }] };
   },

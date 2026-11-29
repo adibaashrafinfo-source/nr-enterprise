@@ -18,7 +18,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/orders/$orderId")({
-  head: () => noIndexPageHead("Sales order — NR Enterprise Admin", "View, update and convert a sales order."),
+  head: () => noIndexPageHead("Sales order — NR Enterprise OPC Admin", "View, update and convert a sales order."),
   component: OrderPage,
 });
 

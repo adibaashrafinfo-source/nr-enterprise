@@ -16,7 +16,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { Enquiry, EnquiryStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/enquiries")({
-  head: () => noIndexPageHead("Enquiries — NR Enterprise Admin", "Review and follow up on NR Enterprise quote and sample enquiries."),
+  head: () => noIndexPageHead("Enquiries — NR Enterprise OPC Admin", "Review and follow up on NR Enterprise OPC quote and sample enquiries."),
   component: Enquiries,
 });
 

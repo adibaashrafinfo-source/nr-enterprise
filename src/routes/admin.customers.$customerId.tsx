@@ -19,7 +19,7 @@ import { OrderStatusPill } from "@/components/sales/OrderStatusPill";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/customers/$customerId")({
-  head: () => noIndexPageHead("Customer — NR Enterprise Admin", "Customer profile, invoices, payments and ledger."),
+  head: () => noIndexPageHead("Customer — NR Enterprise OPC Admin", "Customer profile, invoices, payments and ledger."),
   component: CustomerProfile,
 });
 

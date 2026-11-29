@@ -16,7 +16,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { StockLedgerRow, StockMovementType } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/stock/$variantId")({
-  head: () => noIndexPageHead("Stock card — NR Enterprise Admin", "Stock movement history for one NR Enterprise product variant."),
+  head: () => noIndexPageHead("Stock card — NR Enterprise OPC Admin", "Stock movement history for one NR Enterprise OPC product variant."),
   component: StockCard,
 });
 

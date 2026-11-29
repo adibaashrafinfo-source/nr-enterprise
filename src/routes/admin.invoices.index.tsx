@@ -16,7 +16,7 @@ import type { Invoice, InvoiceStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/invoices/")({
   validateSearch: (s: Record<string, unknown>): { customer?: number } => (Number(s["customer"]) > 0 ? { customer: Number(s["customer"]) } : {}),
-  head: () => noIndexPageHead("Invoices — NR Enterprise Admin", "Invoices, balances and payments in the NR Enterprise workspace."),
+  head: () => noIndexPageHead("Invoices — NR Enterprise OPC Admin", "Invoices, balances and payments in the NR Enterprise OPC workspace."),
   component: InvoiceList,
 });
 

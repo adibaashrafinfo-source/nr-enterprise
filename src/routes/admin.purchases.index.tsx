@@ -15,7 +15,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { PurchaseOrder, PurchaseStatus, ReorderSuggestion } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/purchases/")({
-  head: () => noIndexPageHead("Purchases — NR Enterprise Admin", "Supplier purchase orders, receiving and reorder suggestions."),
+  head: () => noIndexPageHead("Purchases — NR Enterprise OPC Admin", "Supplier purchase orders, receiving and reorder suggestions."),
   component: PurchasesPage,
 });
 

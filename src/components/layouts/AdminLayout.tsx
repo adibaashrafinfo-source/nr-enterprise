@@ -77,7 +77,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <aside className={`print:hidden hidden shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex ${collapsed ? "w-[4.5rem]" : "w-64"}`}>
         <div className={`flex min-h-16 items-center gap-3 border-b border-sidebar-border px-4 ${collapsed ? "justify-center" : ""}`}>
           <Logo variant="mark" className="size-9 shrink-0" />
-          {!collapsed && <div className="min-w-0"><p className="truncate font-semibold text-sidebar-accent-foreground">NR Enterprise</p><p className="text-xs opacity-70">Admin</p></div>}
+          {!collapsed && <div className="min-w-0"><p className="truncate font-semibold text-sidebar-accent-foreground">NR Enterprise OPC</p><p className="text-xs opacity-70">Admin</p></div>}
           {!collapsed && <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:bg-sidebar-accent" aria-label="Collapse sidebar" title="Collapse sidebar" onClick={() => setCollapsed(true)}><PanelLeftClose /></Button>}
         </div>
         {collapsed && <Button variant="ghost" size="icon" className="mx-auto mt-3 text-sidebar-foreground hover:bg-sidebar-accent" aria-label="Expand sidebar" title="Expand sidebar" onClick={() => setCollapsed(false)}><PanelLeftOpen /></Button>}
@@ -115,7 +115,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
           <SheetTitle className="sr-only">Admin navigation</SheetTitle>
-          <div className="flex items-center gap-3 border-b border-sidebar-border px-5 py-4"><Logo variant="mark" className="size-9" /><div><p className="font-semibold text-sidebar-accent-foreground">NR Enterprise</p><p className="text-xs opacity-70">Admin</p></div></div>
+          <div className="flex items-center gap-3 border-b border-sidebar-border px-5 py-4"><Logo variant="mark" className="size-9" /><div><p className="font-semibold text-sidebar-accent-foreground">NR Enterprise OPC</p><p className="text-xs opacity-70">Admin</p></div></div>
           <nav aria-label="Mobile admin" className="space-y-1 p-3">{renderNav(true)}</nav>
         </SheetContent>
       </Sheet>

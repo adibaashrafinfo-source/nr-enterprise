@@ -14,7 +14,7 @@ import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { ClientLogos, HomeProcess, SustainabilityBanner } from "@/components/site/TrustSections";
 import { pageHead } from "@/lib/seo";
 
-const TITLE = "NR Enterprise — All Kinds of Garments Accessories";
+const TITLE = "NR Enterprise OPC — All Kinds of Garments Accessories";
 const DESC = "Labels, tags, stickers and trims for garment factories, buying houses and brands. Woven labels, hangtags, thread, elastic, drawcords and buttons from Dhaka.";
 
 export const Route = createFileRoute("/_site/")({
@@ -122,7 +122,7 @@ function Home() {
           </div>
         </Reveal>
         <Reveal delay={120}>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">About NR Enterprise</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">About NR Enterprise OPC</p>
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Your trusted partner in garment accessories</h2>
           <p className="mt-4 text-muted-foreground md:text-lg">We supply labels, tags, stickers and trims to garment factories, buying houses and brands, with consistent quality and support from artwork to delivery.</p>
           <div className="mt-7 grid grid-cols-3 gap-3">
@@ -171,7 +171,7 @@ function Home() {
       <section className="relative isolate overflow-hidden bg-ink-green text-on-dark">
         <div className="grid lg:grid-cols-2">
           <Reveal className="relative z-10 px-4 py-14 md:py-20 lg:pl-[max(1rem,calc((100vw-80rem)/2+1rem))] lg:pr-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Why choose NR Enterprise</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Why choose NR Enterprise OPC</p>
             <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">More than a supplier,<br />a long-term partner</h2>
             <ul className="mt-7 space-y-3.5">
               {WHY_LIST.map((w) => <li key={w} className="flex items-start gap-3 text-sm md:text-base"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3.5" /></span>{w}</li>)}

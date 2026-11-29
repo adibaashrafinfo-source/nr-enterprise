@@ -14,7 +14,7 @@ import { adminCategoriesQuery, adminUnitsQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/products/import")({
-  head: () => noIndexPageHead("Import products — NR Enterprise Admin", "Import products and variants from an Excel or CSV file."),
+  head: () => noIndexPageHead("Import products — NR Enterprise OPC Admin", "Import products and variants from an Excel or CSV file."),
   component: ImportProducts,
 });
 

@@ -12,7 +12,7 @@ import { pendingReceiptsQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/purchases/receiving")({
-  head: () => noIndexPageHead("Pending receipts — NR Enterprise Admin", "Receive supplier goods into stock."),
+  head: () => noIndexPageHead("Pending receipts — NR Enterprise OPC Admin", "Receive supplier goods into stock."),
   component: Receiving,
 });
 

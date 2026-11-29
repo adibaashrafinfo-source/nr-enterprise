@@ -18,7 +18,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { Unit } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/products/units")({
-  head: () => noIndexPageHead("Units — NR Enterprise Admin", "Manage the units used to sell NR Enterprise products."),
+  head: () => noIndexPageHead("Units — NR Enterprise OPC Admin", "Manage the units used to sell NR Enterprise OPC products."),
   component: Units,
 });
 

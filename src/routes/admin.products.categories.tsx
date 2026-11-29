@@ -19,7 +19,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { AdminCategory, CategoryInput } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/products/categories")({
-  head: () => noIndexPageHead("Categories — NR Enterprise Admin", "Manage product categories shown on the NR Enterprise website."),
+  head: () => noIndexPageHead("Categories — NR Enterprise OPC Admin", "Manage product categories shown on the NR Enterprise OPC website."),
   component: Categories,
 });
 

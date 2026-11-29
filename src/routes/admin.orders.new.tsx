@@ -9,7 +9,7 @@ import { noIndexPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/orders/new")({
   validateSearch: (s: Record<string, unknown>): { customer?: number } => (Number(s["customer"]) > 0 ? { customer: Number(s["customer"]) } : {}),
-  head: () => noIndexPageHead("New sales order — NR Enterprise Admin", "Create a quotation or sales order."),
+  head: () => noIndexPageHead("New sales order — NR Enterprise OPC Admin", "Create a quotation or sales order."),
   component: NewOrder,
 });
 

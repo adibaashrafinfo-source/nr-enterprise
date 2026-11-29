@@ -65,7 +65,7 @@ Router::add('POST', '/auth/forgot-password', 'P', function (Request $r) {
         $token = bin2hex(random_bytes(32));
         Db::insert('password_resets', ['user_id' => $u['id'], 'token_hash' => hash('sha256', $token), 'expires_at' => date('Y-m-d H:i:s', time() + 3600)]);
         $link = rtrim((string)Config::get('APP_URL'), '/') . '/admin/reset-password?token=' . $token;
-        Mailer::send((string)$email, 'Reset your NR Enterprise password', "Hello {$u['full_name']},\n\nUse this link within 1 hour to set a new password:\n$link\n\nIf you did not ask for this, ignore this email.");
+        Mailer::send((string)$email, 'Reset your NR Enterprise OPC password', "Hello {$u['full_name']},\n\nUse this link within 1 hour to set a new password:\n$link\n\nIf you did not ask for this, ignore this email.");
         if (Config::get('APP_ENV') === 'testing') $out['token'] = $token;
     }
     Response::ok($out);

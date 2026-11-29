@@ -19,7 +19,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <img src="/assets/brand/nr-logo-mark.png" alt="NR Enterprise" className="mx-auto mb-5 size-16" />
+        <img src="/assets/brand/nr-logo-mark.png" alt="NR Enterprise OPC" className="mx-auto mb-5 size-16" />
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -84,9 +84,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "NR Enterprise — All Kinds of Garments Accessories" },
+      { title: "NR Enterprise OPC — All Kinds of Garments Accessories" },
       { name: "description", content: "Garment trims and accessories supplier in Dhaka, Bangladesh." },
-      { property: "og:title", content: "NR Enterprise" },
+      { property: "og:title", content: "NR Enterprise OPC" },
       { property: "og:description", content: "Garment trims and accessories supplier in Dhaka, Bangladesh." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

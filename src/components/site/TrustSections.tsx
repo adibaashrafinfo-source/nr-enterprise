@@ -51,7 +51,7 @@ const MD = {
   title: "Managing Director",
   photo: "/assets/site/ceo.jpg",
   message: [
-    "At NR Enterprise we believe a small label or trim carries a brand's promise. Every order, big or small, gets the same care from artwork to delivery.",
+    "At NR Enterprise OPC we believe a small label or trim carries a brand's promise. Every order, big or small, gets the same care from artwork to delivery.",
     "We are here to make sourcing simple for you: clear communication, consistent quality and on-time delivery. Tell us what you need, and our team will take it from there.",
   ],
 };
@@ -61,7 +61,7 @@ export function ManagingDirector() {
       <div className="mx-auto w-full max-w-xs"><div className="relative"><span className="absolute -bottom-3 -right-3 size-full rounded-3xl bg-primary" aria-hidden /><img src={CEO.photo} alt={`${CEO.name}, ${CEO.title}`} loading="lazy" className="relative aspect-[4/5] w-full rounded-3xl object-cover object-top shadow-lift" /></div></div>
       <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Message from our Managing Director</p>
         <span className="mt-3 block h-10 text-6xl font-bold leading-[0.8] text-primary" aria-hidden>“</span><div className="mt-2 space-y-4 text-lg leading-relaxed text-white/90 md:text-xl">{CEO.message.map((m, i) => <p key={i}>{m}</p>)}</div>
-        <div className="mt-6 flex items-center gap-3"><span className="h-px w-10 bg-primary" aria-hidden /><div><p className="font-semibold">{CEO.name}</p><p className="text-sm text-white/70">{CEO.title}, NR Enterprise</p></div></div></div>
+        <div className="mt-6 flex items-center gap-3"><span className="h-px w-10 bg-primary" aria-hidden /><div><p className="font-semibold">{CEO.name}</p><p className="text-sm text-white/70">{CEO.title}, NR Enterprise OPC</p></div></div></div>
     </div></section>;
 }
 const FALLBACK_CERTS = [

@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (                  -- simple brute-for
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS company_settings (
   id               TINYINT UNSIGNED NOT NULL DEFAULT 1,      -- singleton row
-  company_name     VARCHAR(160) NOT NULL DEFAULT 'NR Enterprise',
+  company_name     VARCHAR(160) NOT NULL DEFAULT 'NR Enterprise OPC',
   tagline          VARCHAR(190) NULL DEFAULT 'All Kinds of Garments Accessories',
   address          TEXT NULL,
   phones           JSON NULL,                                -- ["+8801...", "..."]

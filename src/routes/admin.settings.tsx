@@ -21,7 +21,7 @@ import { noIndexPageHead } from "@/lib/seo";
 import type { ActivityRow, AdminUser, CompanySettings, DocCounter, Role } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/settings")({
-  head: () => noIndexPageHead("Settings — NR Enterprise Admin", "Company details, tax, document numbers, users and activity log."),
+  head: () => noIndexPageHead("Settings — NR Enterprise OPC Admin", "Company details, tax, document numbers, users and activity log."),
   component: Settings,
 });
 
