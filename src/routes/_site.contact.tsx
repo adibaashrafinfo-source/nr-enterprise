@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { settingsQuery, productsQuery } from "@/lib/queries";
 import { waHref, telHref } from "@/lib/contact";
 import { pageHead } from "@/lib/seo";
+const EMAIL_GROUPS = [
+  ["info@nrenterpriseopc.com", "razwan@nrenterpriseopc.com", "Shathi@nrenterpriseopc.com"],
+  ["cs@nrenterpriseopc.com", "saymun@nrenterpriseopc.com", "nazmul@nrenterpriseopc.com"],
+];
 interface ContactSearch { product?: string; sample?: number }
 export const Route = createFileRoute("/_site/contact")({
   validateSearch: (s: Record<string, unknown>): ContactSearch => {
@@ -29,7 +33,8 @@ function Contact() {
       <aside><h2 className="text-2xl font-semibold">Let's talk</h2><p className="mt-3 text-sm text-muted-foreground">NR Enterprise · All Kinds of Garments Accessories</p><div className="mt-8 space-y-7">
         {settings?.address && <div className="flex gap-4"><MapPin className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Visit us</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{settings.address}</p></div></div>}
         {!!settings?.phones.length && <div className="flex gap-4"><Phone className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Call us</h3>{settings.phones.map((p) => <a key={p} href={telHref(p)} className="mt-2 block text-sm hover:underline">{p}</a>)}</div></div>}
-        {!!settings?.emails.length && <div className="flex gap-4"><Mail className="mt-1 size-5 shrink-0 text-secondary" /><div className="min-w-0"><h3 className="font-semibold">Email</h3>{settings.emails.map((e) => <a key={e} href={`mailto:${e}`} className="mt-2 block break-all text-sm hover:underline">{e}</a>)}</div></div>}
+        <div className="flex gap-4"><Mail className="mt-1 size-5 shrink-0 text-secondary" /><div className="min-w-0 flex-1"><h3 className="font-semibold">Email</h3>
+          <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">{EMAIL_GROUPS.map((g, gi) => <ul key={gi} className="space-y-2">{g.map((e) => <li key={e}><a href={`mailto:${e}`} className="group inline-flex max-w-full items-center gap-2 break-all text-sm hover:text-secondary"><span className="h-px w-3 shrink-0 bg-primary transition-all group-hover:w-5" aria-hidden />{e}</a></li>)}</ul>)}</div></div></div>
         {whatsapp && <Button asChild variant="outline"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle />Chat on WhatsApp</a></Button>}
         <div className="flex gap-3">{settings?.facebook_url && <Button asChild variant="outline" size="icon"><a href={settings.facebook_url} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook /></a></Button>}{settings?.youtube_url && <Button asChild variant="outline" size="icon"><a href={settings.youtube_url} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube /></a></Button>}</div>
       </div></aside>
