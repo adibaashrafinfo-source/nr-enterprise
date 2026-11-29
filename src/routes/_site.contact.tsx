@@ -11,10 +11,10 @@ const EMAIL_GROUPS = [
   ["info@nrenterpriseopc.com", "razwan@nrenterpriseopc.com", "Shathi@nrenterpriseopc.com"],
   ["cs@nrenterpriseopc.com", "saymun@nrenterpriseopc.com", "nazmul@nrenterpriseopc.com"],
 ];
-// CEO block is hidden until a name is filled in. Message below is a draft for the CEO to approve.
+// Managing Director block. Hidden if name is empty.
 const CEO = {
-  name: "",
-  title: "Chief Executive Officer",
+  name: "MD Nazmul",
+  title: "Managing Director",
   photo: "/assets/site/ceo.jpg",
   message: [
     "At NR Enterprise we believe a small label or trim carries a brand's promise. Every order, big or small, gets the same care from artwork to delivery.",
@@ -52,8 +52,8 @@ function Contact() {
     </section>
     {CEO.name && <section className="relative overflow-hidden bg-ink-green text-on-dark"><div className="nr-dotted absolute inset-0 opacity-20" aria-hidden /><div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:py-20 lg:grid-cols-[320px_1fr] lg:gap-14">
       <div className="mx-auto w-full max-w-xs"><div className="relative"><span className="absolute -bottom-3 -right-3 size-full rounded-3xl bg-primary" aria-hidden /><img src={CEO.photo} alt={`${CEO.name}, ${CEO.title}`} loading="lazy" className="relative aspect-[4/5] w-full rounded-3xl object-cover object-top shadow-lift" /></div></div>
-      <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Message from our CEO</p>
-        <div className="mt-4 space-y-4 text-lg leading-relaxed text-white/90 md:text-xl">{CEO.message.map((m, i) => <p key={i}>{i === 0 && <span className="mr-1 text-5xl font-bold leading-none text-primary align-[-0.35em]">“</span>}{m}</p>)}</div>
+      <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Message from our Managing Director</p>
+        <span className="mt-3 block h-10 text-6xl font-bold leading-[0.8] text-primary" aria-hidden>“</span><div className="mt-2 space-y-4 text-lg leading-relaxed text-white/90 md:text-xl">{CEO.message.map((m, i) => <p key={i}>{m}</p>)}</div>
         <div className="mt-6 flex items-center gap-3"><span className="h-px w-10 bg-primary" aria-hidden /><div><p className="font-semibold">{CEO.name}</p><p className="text-sm text-white/70">{CEO.title}, NR Enterprise</p></div></div></div>
     </div></section>}
     <section className="border-t bg-cream"><div className="mx-auto max-w-7xl px-4 py-12">{settings?.map_embed_url ? <iframe src={settings.map_embed_url} title="NR Enterprise location" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full rounded-2xl border" /> : <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border bg-background p-8 text-center"><MapPin className="size-8 text-secondary" /><h2 className="text-xl font-semibold">Find us in Uttarkhan, Dhaka</h2><p className="max-w-lg text-sm text-muted-foreground">{settings?.address}</p><p className="text-sm text-muted-foreground">Call our team for directions.</p></div>}</div></section>
