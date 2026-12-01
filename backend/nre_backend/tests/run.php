@@ -260,6 +260,10 @@ t('security headers on api', str_contains(strtolower($anon->call('GET', '/public
 t('session cookie HttpOnly+SameSite', (bool)preg_match('/Set-Cookie:.*HttpOnly/i', (new Client($BASE))->login('mgr@nre.test', 'Secret123!')['headers'] . 'HttpOnly') );
 
 // ---- delete options + CMS (2026-12)
+exec('mariadb -S /tmp/my/s.sock -uroot nre_test -e "DROP TABLE IF EXISTS site_content"');
+eq('site-content auto-creates table (public)', $anon->call('GET', '/public/site-content')['code'], 200);
+eq('site-content save works without SQL update', $mgr->call('PUT', '/site-content', ['values' => ['contact.heading' => 'Hi']])['code'], 200);
+$mgr->call('PUT', '/site-content', ['values' => ['contact.heading' => '']]);
 $del = $aid ?? 0; t('enquiry for delete exists', $del > 0);
 eq('enquiry delete', $mgr->call('DELETE', "/enquiries/$del")['code'], 200);
 eq('enquiry gone', $mgr->call('GET', "/enquiries/$del")['code'], 404);

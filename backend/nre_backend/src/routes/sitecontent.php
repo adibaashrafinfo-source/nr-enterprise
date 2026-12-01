@@ -15,8 +15,25 @@ const SITE_TEXT_KEYS = [
 ];
 const SITE_MEDIA_KEYS = ['header.logo' => 'image', 'footer.logo' => 'image', 'hero.poster' => 'image', 'hero.video' => 'video', 'about.md_photo' => 'image'];
 
+/** Creates the table on first use so the CMS works even if the SQL update was not run yet. */
+function siteContentEnsure(): bool
+{
+    static $ok = null;
+    if ($ok !== null) return $ok;
+    try {
+        Db::exec('CREATE TABLE IF NOT EXISTS site_content (
+            content_key VARCHAR(80) NOT NULL, content_value MEDIUMTEXT NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (content_key)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        return $ok = true;
+    } catch (Throwable $e) {
+        Log::error('site_content table: ' . $e->getMessage());
+        return $ok = false;
+    }
+}
 function siteContentAll(): array
 {
+    if (!siteContentEnsure()) return [];
     $o = [];
     foreach (Db::all('SELECT content_key, content_value FROM site_content') as $r) $o[$r['content_key']] = (string)$r['content_value'];
     return $o;
@@ -45,6 +62,7 @@ Router::add('PUT', '/site-content', 'M', function (Request $r) {
         }
     }
     if ($fields) throw new ApiException('VALIDATION', 'Please fix the highlighted fields', 422, $fields);
+    if (!siteContentEnsure()) throw new ApiException('DB_SETUP', 'The site_content table is missing. Run UPDATE_2026-12-01_cms.sql in phpMyAdmin once.', 500);
     Db::tx(function () use ($vals) { foreach ($vals as $k => $v) siteContentSet((string)$k, trim((string)$v)); });
     Audit::log('site_content', 'UPDATE', null, ['keys' => array_keys($vals)]);
     Response::ok((object)siteContentAll());
@@ -54,6 +72,7 @@ Router::add('PUT', '/site-content', 'M', function (Request $r) {
 Router::add('POST', '/site-content/media', 'M', function (Request $r) {
     $key = (string)($r->body['key'] ?? '');
     if (!isset(SITE_MEDIA_KEYS[$key])) throw new ApiException('VALIDATION', 'Unknown media key', 422, ['key' => 'Unknown key']);
+    if (!siteContentEnsure()) throw new ApiException('DB_SETUP', 'The site_content table is missing. Run UPDATE_2026-12-01_cms.sql in phpMyAdmin once.', 500);
     $old = Db::val('SELECT content_value FROM site_content WHERE content_key=?', [$key]);
     if (($r->body['reset'] ?? '') === '1' || ($r->body['reset'] ?? false) === true) { $url = null; }
     else $url = SITE_MEDIA_KEYS[$key] === 'video' ? Upload::video($r->files, 'file', 'site') : Upload::image($r->files, 'file', 'site', true);
