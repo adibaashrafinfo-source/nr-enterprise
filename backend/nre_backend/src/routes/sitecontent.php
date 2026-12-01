@@ -9,7 +9,7 @@ const SITE_TEXT_KEYS = [
     'header.phone' => 40, 'header.cta_label' => 40,
     'hero.slides' => 4000,
     'footer.about' => 400, 'footer.copyright' => 200,
-    'contact.banner_title' => 120, 'contact.banner_text' => 300, 'contact.heading' => 120, 'contact.intro' => 600,
+    'contact.banner_title' => 120, 'contact.banner_text' => 300, 'contact.emails' => 1500, 'contact.form_title' => 120, 'contact.visit_label' => 60, 'contact.call_label' => 60, 'contact.email_label' => 60, 'contact.heading' => 120, 'contact.intro' => 600,
     'about.md_name' => 120, 'about.md_title' => 120, 'about.md_message' => 2000,
     'home.about_text' => 1200,
 ];

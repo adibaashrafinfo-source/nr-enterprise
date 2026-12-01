@@ -121,6 +121,10 @@ const TEXT_GROUPS: { title: string; fields: TextField[] }[] = [
     { key: "contact.banner_text", label: "Page subtitle", long: true, max: 300 },
     { key: "contact.heading", label: "Left column heading", max: 120 },
     { key: "contact.intro", label: "Left column intro line", long: true, max: 600 },
+    { key: "contact.visit_label", label: "“Visit us” label", max: 60 },
+    { key: "contact.call_label", label: "“Call us” label", max: 60 },
+    { key: "contact.email_label", label: "“Email” label", max: 60 },
+    { key: "contact.form_title", label: "Quote form heading", max: 120 },
   ] },
   { title: "About page — Managing Director", fields: [
     { key: "about.md_name", label: "Name", hint: "Leave the name empty to hide the whole section.", max: 120 },
@@ -173,15 +177,20 @@ export function TextPanel() {
 export function ContactPanel() {
   const { userId, role, ready, invalidate } = useCatalogueAccess();
   const q = useQuery({ queryKey: ["admin", userId, role, "company-settings"], queryFn: adminApi.companySettings, enabled: ready });
+  const site = useAdminSiteContent();
+  const [pageEmails, setPageEmails] = useState<string | null>(null);
   const [f, setF] = useState<CompanySettings | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   useEffect(() => { if (q.data) setF(q.data); }, [q.data]);
-  if (q.isLoading || !f) return <LoadingSkeleton rows={6} />;
+  if (q.isLoading || site.q.isLoading || !f) return <LoadingSkeleton rows={6} />;
+  const emailsValue = pageEmails ?? (site.q.data?.["contact.emails"]?.trim() ? site.q.data["contact.emails"]! : TEXT_DEFAULTS["contact.emails"]);
   const list = (v: string) => v.split(",").map((x) => x.trim());
   const save = async () => {
     setSaving(true); setErrors({});
-    try { await adminApi.saveCompanySettings({ ...f, phones: f.phones.filter(Boolean), emails: f.emails.filter(Boolean) }); toast.success("Contact details saved."); await invalidate(); } catch (e) { setErrors(apiFieldErrors(e)); } finally { setSaving(false); }
+    try { await adminApi.saveCompanySettings({ ...f, phones: f.phones.filter(Boolean), emails: f.emails.filter(Boolean) });
+      if (pageEmails !== null) await adminApi.saveSiteContent({ "contact.emails": pageEmails.trim() === TEXT_DEFAULTS["contact.emails"] ? "" : pageEmails.trim() });
+      toast.success("Contact details saved."); await invalidate(); } catch (e) { setErrors(apiFieldErrors(e)); } finally { setSaving(false); }
   };
   const text = (k: "address" | "whatsapp" | "facebook_url" | "youtube_url" | "website_url" | "map_embed_url") => ({ value: f[k] ?? "", onChange: (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value || null }) });
   return (
@@ -190,7 +199,9 @@ export function ContactPanel() {
       <section className="grid gap-4 rounded-2xl border bg-card p-4 shadow-soft md:grid-cols-2 md:p-5">
         <div className="md:col-span-2"><Field id="c-address" label="Address" error={errors["address"]}><Textarea id="c-address" rows={2} {...text("address")} /></Field></div>
         <Field id="c-phones" label="Phone numbers" hint="Separate with commas." error={errors["phones"]}><Input id="c-phones" value={f.phones.join(", ")} onChange={(e) => setF({ ...f, phones: list(e.target.value) })} /></Field>
-        <Field id="c-emails" label="Email addresses" hint="Separate with commas." error={errors["emails"]}><Input id="c-emails" value={f.emails.join(", ")} onChange={(e) => setF({ ...f, emails: list(e.target.value) })} /></Field>
+        <Field id="c-emails" label="Main company email(s)" hint="Used on invoices and the footer. Separate with commas." error={errors["emails"]}><Input id="c-emails" value={f.emails.join(", ")} onChange={(e) => setF({ ...f, emails: list(e.target.value) })} /></Field>
+        <div className="md:col-span-2"><Field id="c-page-emails" label="Emails shown on the Contact page" hint="One email per line. Leave a blank line to start a new group." error={errors["contact.emails"]}>
+          <Textarea id="c-page-emails" rows={8} maxLength={1500} value={emailsValue} onChange={(e) => setPageEmails(e.target.value)} /></Field></div>
         <Field id="c-wa" label="WhatsApp number" hint="With country code, e.g. 8801XXXXXXXXX" error={errors["whatsapp"]}><Input id="c-wa" {...text("whatsapp")} /></Field>
         <Field id="c-fb" label="Facebook page link" error={errors["facebook_url"]}><Input id="c-fb" {...text("facebook_url")} /></Field>
         <Field id="c-yt" label="YouTube link" error={errors["youtube_url"]}><Input id="c-yt" {...text("youtube_url")} /></Field>
