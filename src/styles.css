@@ -178,3 +178,17 @@
 @keyframes scroll-cue { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(7px); opacity: 1; } }
 .scroll-cue { animation: scroll-cue 1.8s ease-in-out infinite; }
 .hero-video { transform: scale(1.04); }
+
+/* WhatsApp floating button */
+@keyframes wa-pop { 0% { opacity: 0; transform: translateY(24px) scale(.4); } 70% { transform: translateY(-4px) scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes wa-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes wa-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes wa-shake { 0%,88%,100% { transform: rotate(0); } 90% { transform: rotate(-14deg); } 93% { transform: rotate(12deg); } 96% { transform: rotate(-8deg); } 98% { transform: rotate(5deg); } }
+@keyframes wa-tip { from { opacity: 0; transform: translateX(14px) scale(.92); } to { opacity: 1; transform: none; } }
+.wa-fab { animation: wa-pop .7s cubic-bezier(.34,1.56,.64,1) 1.2s both; }
+.wa-fab-body { animation: wa-float 3.4s ease-in-out 2s infinite; }
+.wa-ring { animation: wa-ring 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
+.wa-ring-2 { animation-delay: 1.2s; }
+.wa-icon { animation: wa-shake 5s ease-in-out 3s infinite; transform-origin: 50% 70%; }
+.wa-tip { animation: wa-tip .5s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .wa-fab, .wa-fab-body, .wa-ring, .wa-icon, .wa-tip { animation: none !important; } .wa-ring { display: none; } }

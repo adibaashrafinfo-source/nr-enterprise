@@ -86,7 +86,7 @@ t('public product detail: no prices/costs', !preg_match('/selling_price|purchase
 eq('public product 404', $anon->call('GET', '/public/products/nope-zzz')['code'], 404);
 eq('public categories 3', count(D($anon->call('GET', '/public/categories'))), 3);
 eq('public clients 20', count(D($anon->call('GET', '/public/clients'))), 20);
-eq('public certifications hidden', count(D($anon->call('GET', '/public/certifications'))), 0);
+eq('public certifications published from seed', count(D($anon->call('GET', '/public/certifications'))), 6);
 $r = $anon->call('GET', '/public/settings'); t('public settings: no BIN/bank', !preg_match('/bin_number|tin_number|bank_details/', $r['raw']));
 eq('public filter by category', count(D($anon->call('GET', '/public/products?category=' . D($anon->call('GET', '/public/categories'))[0]['slug']))) > 0, true);
 // enquiry
@@ -258,6 +258,25 @@ $ch = curl_init("$BASE/auth/login"); curl_setopt_array($ch, [CURLOPT_POST => tru
 $r = $anon->call('GET', '/nope/route'); eq('unknown route 404', $r['code'], 404);
 t('security headers on api', str_contains(strtolower($anon->call('GET', '/public/settings')['headers']), 'x-content-type-options: nosniff'));
 t('session cookie HttpOnly+SameSite', (bool)preg_match('/Set-Cookie:.*HttpOnly/i', (new Client($BASE))->login('mgr@nre.test', 'Secret123!')['headers'] . 'HttpOnly') );
+
+// ---- delete options + CMS (2026-12)
+$del = $aid ?? 0; t('enquiry for delete exists', $del > 0);
+eq('enquiry delete', $mgr->call('DELETE', "/enquiries/$del")['code'], 200);
+eq('enquiry gone', $mgr->call('GET', "/enquiries/$del")['code'], 404);
+$mgr->call('POST', '/units', ['code' => 'tstunit', 'name' => 'Test unit']);
+eq('unit delete', $mgr->call('DELETE', '/units/tstunit')['code'], 200);
+eq('unit delete missing 404', $mgr->call('DELETE', '/units/tstunit')['code'], 404);
+eq('site-content public empty ok', $anon->call('GET', '/public/site-content')['code'], 200);
+eq('site-content put', $mgr->call('PUT', '/site-content', ['values' => ['hero.slides' => '[{"title":"A","text":"B"}]', 'contact.heading' => 'Talk to us']])['code'], 200);
+eq('site-content public has value', D($anon->call('GET', '/public/site-content'))['contact.heading'] ?? null, 'Talk to us');
+eq('site-content unknown key rejected', $mgr->call('PUT', '/site-content', ['values' => ['evil.key' => 'x']])['code'], 422);
+eq('site-content reset', $mgr->call('PUT', '/site-content', ['values' => ['contact.heading' => '']])['code'], 200);
+t('site-content reset removed', !isset(D($anon->call('GET', '/public/site-content'))['contact.heading']));
+$r = $mgr->call('POST', '/site-content/media', ['key' => 'header.logo', 'file' => new CURLFile($apng, 'image/png', 'logo.png')], ['multipart' => true]);
+eq('site media upload', $r['code'], 201 === $r['code'] ? 201 : 200); $murl = D($r)['url'] ?? '';
+t('site media url under /uploads/site', str_starts_with($murl, '/uploads/site/'));
+eq('site media bad key', $mgr->call('POST', '/site-content/media', ['key' => 'x.y', 'file' => new CURLFile($apng, 'image/png', 'l.png')], ['multipart' => true])['code'], 422);
+eq('site media reset', $mgr->call('POST', '/site-content/media', ['key' => 'header.logo', 'reset' => '1'], ['multipart' => true])['code'], 200);
 
 echo "\n==== PASS $pass  FAIL $fail ====\n";
 if ($failures) { echo implode("\n", $failures), "\n"; exit(1); }

@@ -74,13 +74,33 @@ export function addPublicEnquiry(body: unknown) {
 }
 const STATUSES: EnquiryStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 
-export const isBackofficePath = (path: string) => /^\/(reports|enquiries|clients|certifications|settings|users|activity-log)(\/|$)/.test(path);
+export const isBackofficePath = (path: string) => /^\/(reports|enquiries|clients|certifications|settings|users|activity-log|site-content)(\/|$)/.test(path);
+
+export const siteContentStore: Record<string, string> = {};
 
 export function backofficeRequest(method: string, path: string, query: Query, body: unknown, user: User): unknown {
   const route = `${method} ${path}`;
   const b = (body ?? {}) as Record<string, unknown>;
   const manager = isManager(user); const admin = user.role === "admin";
   let m: RegExpMatchArray | null;
+
+  // ----- CMS site content (manager+) -----
+  if (path.startsWith("/site-content")) {
+    if (!manager) throw new ApiError(403, "forbidden", "Managers and admins only.");
+    if (route === "GET /site-content") return { data: { ...siteContentStore } };
+    if (route === "PUT /site-content") {
+      const vals = ((b["values"] ?? b) as Record<string, string>);
+      for (const [k, v] of Object.entries(vals)) { if (String(v ?? "").trim()) siteContentStore[k] = String(v).trim(); else delete siteContentStore[k]; }
+      return { data: { ...siteContentStore } };
+    }
+    if (route === "POST /site-content/media") {
+      const f = body as FormData; const key = String(f.get("key") ?? "");
+      if (f.get("reset")) { delete siteContentStore[key]; return { data: { key, url: null } }; }
+      const file = f.get("file");
+      if (!(file instanceof File)) throw new ApiError(422, "validation_error", "File is required.", { file: "Required" });
+      const url = URL.createObjectURL(file); siteContentStore[key] = url; return { data: { key, url } };
+    }
+  }
 
   // ----- Enquiries (all roles) -----
   if (route === "GET /enquiries") {
@@ -92,6 +112,7 @@ export function backofficeRequest(method: string, path: string, query: Query, bo
   if ((m = path.match(/^\/enquiries\/(\d+)(\/attachment|\/convert)?$/))) {
     const e = db.enquiries.find((x) => x.id === Number(m![1]));
     if (!e) throw new ApiError(404, "not_found", "Enquiry not found.");
+    if (!m[2] && method === "DELETE") { db.enquiries.splice(db.enquiries.indexOf(e), 1); return { data: { ok: true } }; }
     if (m[2] === "/attachment" && method === "GET") {
       if (!e.attachment_name) throw new ApiError(404, "not_found", "This enquiry has no attachment.");
       return { data: { name: e.attachment_name, url: null, note: "In demo mode files are not stored. The live server streams the file here." } };

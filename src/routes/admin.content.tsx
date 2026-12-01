@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/nre/PageHeader";
 import { Field, apiFieldErrors, useCatalogueAccess } from "@/components/catalogue/shared";
 import { fileToUrl } from "@/components/backoffice/file-to-url";
 import { adminApi } from "@/lib/api";
+import { ContactPanel, HeroPanel, MediaPanel, TextPanel } from "@/components/backoffice/SiteCms";
 import { noIndexPageHead } from "@/lib/seo";
 import type { AdminCertification, AdminClient, CertificationInput, ClientInput } from "@/lib/types";
 
@@ -29,9 +30,13 @@ function Content() {
   if (ready && !canEdit) return <EmptyState title="Managers only" description="Ask a manager to change website content." />;
   return (
     <>
-      <PageHeader title="Website content" description="Choose which client logos and certifications appear on the public website." />
-      <Tabs defaultValue="clients">
-        <TabsList className="mb-4"><TabsTrigger value="clients">Clients</TabsTrigger><TabsTrigger value="certs">Certifications</TabsTrigger></TabsList>
+      <PageHeader title="Website content" description="Edit logos, hero video, headlines, page text and contact details of the public website." />
+      <Tabs defaultValue="media">
+        <TabsList className="mb-4 h-auto flex-wrap justify-start"><TabsTrigger value="media">Logos & media</TabsTrigger><TabsTrigger value="hero">Hero headlines</TabsTrigger><TabsTrigger value="text">Page text</TabsTrigger><TabsTrigger value="contact">Contact details</TabsTrigger><TabsTrigger value="clients">Clients</TabsTrigger><TabsTrigger value="certs">Certifications</TabsTrigger></TabsList>
+        <TabsContent value="media"><MediaPanel /></TabsContent>
+        <TabsContent value="hero"><HeroPanel /></TabsContent>
+        <TabsContent value="text"><TextPanel /></TabsContent>
+        <TabsContent value="contact"><ContactPanel /></TabsContent>
         <TabsContent value="clients"><Clients /></TabsContent>
         <TabsContent value="certs"><Certifications /></TabsContent>
       </Tabs>

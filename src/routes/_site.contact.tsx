@@ -6,6 +6,7 @@ import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { Button } from "@/components/ui/button";
 import { settingsQuery, productsQuery } from "@/lib/queries";
 import { waHref, telHref } from "@/lib/contact";
+import { useSiteContent } from "@/lib/site-content";
 import { pageHead } from "@/lib/seo";
 const EMAIL_GROUPS = [
   ["info@nrenterpriseopc.com", "razwan@nrenterpriseopc.com", "Shathi@nrenterpriseopc.com"],
@@ -28,9 +29,10 @@ function Contact() {
   const { data: products, isLoading } = useQuery(productsQuery({ per_page: 48 }));
   const product = products?.data.find((p) => p.slug === search.product);
   const whatsapp = waHref(settings?.whatsapp);
-  return <><PageBanner title="Contact & Request a Quote" text="Tell us about your next order. Our team is ready to help with artwork, samples and options." />
+  const content = useSiteContent();
+  return <><PageBanner title={content.text("contact.banner_title")} text={content.text("contact.banner_text")} />
     <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-[1fr_1.6fr]">
-      <aside><h2 className="text-2xl font-semibold">Let's talk</h2><p className="mt-3 text-sm text-muted-foreground">NR Enterprise OPC · All Kinds of Garments Accessories</p><div className="mt-8 space-y-7">
+      <aside><h2 className="text-2xl font-semibold">{content.text("contact.heading")}</h2><p className="mt-3 text-sm text-muted-foreground">{content.text("contact.intro")}</p><div className="mt-8 space-y-7">
         {settings?.address && <div className="flex gap-4"><MapPin className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Visit us</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{settings.address}</p></div></div>}
         {!!settings?.phones.length && <div className="flex gap-4"><Phone className="mt-1 size-5 shrink-0 text-secondary" /><div><h3 className="font-semibold">Call us</h3>{settings.phones.map((p) => <a key={p} href={telHref(p)} className="mt-2 block text-sm hover:underline">{p}</a>)}</div></div>}
         <div className="flex gap-4"><Mail className="mt-1 size-5 shrink-0 text-secondary" /><div className="min-w-0 flex-1"><h3 className="font-semibold">Email</h3>

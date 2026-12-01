@@ -65,6 +65,14 @@ CREATE TABLE IF NOT EXISTS login_attempts (                  -- simple brute-for
 -- ---------------------------------------------------------------------
 -- 2. COMPANY SETTINGS + DOCUMENT NUMBERING
 -- ---------------------------------------------------------------------
+-- CMS: editable website content (key/value; missing row = built-in default)
+CREATE TABLE IF NOT EXISTS site_content (
+  content_key    VARCHAR(80) NOT NULL,
+  content_value  MEDIUMTEXT NULL,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (content_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS company_settings (
   id               TINYINT UNSIGNED NOT NULL DEFAULT 1,      -- singleton row
   company_name     VARCHAR(160) NOT NULL DEFAULT 'NR Enterprise OPC',

@@ -41,3 +41,11 @@ Router::add('POST', '/purchase-items/{id}/return', 'M', function (Request $r) {
     $v = new V($r->body); $q = $v->num('quantity', true, 0.001); $note = $v->str('note', false, 0, 300); $v->done();
     Response::ok(PurchaseService::returnItem((int)$r->params['id'], (string)$q, $note), null, 201);
 });
+
+Router::add('DELETE', '/purchases/{id}', 'M', function (Request $r) {
+    $id = (int)$r->params['id']; $p = needRow(Db::one('SELECT status FROM purchase_orders WHERE id=?', [$id]), 'Purchase order');
+    if (!in_array($p['status'], ['draft', 'cancelled'], true)) throw new ApiException('IN_USE', 'Only draft or cancelled purchase orders can be deleted. Cancel it first.', 409);
+    if ((float)Db::val('SELECT COALESCE(SUM(qty_received),0) FROM purchase_order_items WHERE po_id=?', [$id]) > 0) throw new ApiException('IN_USE', 'Goods were already received on this purchase order.', 409);
+    Db::tx(function () use ($id) { Db::exec('DELETE FROM purchase_order_items WHERE po_id=?', [$id]); Db::exec('DELETE FROM purchase_orders WHERE id=?', [$id]); });
+    Audit::log('purchase_orders', 'DELETE', $id); Response::ok(['ok' => true]);
+});

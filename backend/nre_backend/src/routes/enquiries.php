@@ -71,3 +71,10 @@ Router::add('POST', '/enquiries/{id}/convert', 'S', function (Request $r) {
     });
     Response::ok(['order_id' => $order], null, 201);
 });
+
+Router::add('DELETE', '/enquiries/{id}', 'M', function (Request $r) {
+    $id = (int)$r->params['id']; $e = needRow(Db::one('SELECT attachment_path FROM enquiries WHERE id=?', [$id]), 'Enquiry');
+    Db::exec('DELETE FROM enquiries WHERE id=?', [$id]);
+    if (!empty($e['attachment_path'])) { $f = Upload::storageDir() . '/enquiries/' . basename((string)$e['attachment_path']); if (is_file($f)) @unlink($f); }
+    Audit::log('enquiries', 'DELETE', $id); Response::ok(['ok' => true]);
+});

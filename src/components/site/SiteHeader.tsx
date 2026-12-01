@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Binary, Cable, ChevronDown, CircleDot, Circle, Cog, Disc3, Flame, Layers, Menu, Nfc, Package, Phone, Printer, Ribbon, ScanBarcode, Scissors, Shell, Shirt, Spool, Sticker, StickyNote, Tag, Tags, Waves, WashingMachine, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useSiteContent } from "@/lib/site-content";
 import { Logo } from "@/components/nre/Logo";
 import { categoriesQuery, productsQuery, settingsQuery } from "@/lib/queries";
 import { telHref } from "@/lib/contact";
@@ -33,12 +34,14 @@ export function SiteHeader() {
   const { openQuote } = useQuote();
   const [mega, setMega] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const phone = settings?.phones[0];
+  const content = useSiteContent();
+  const phone = content.text("header.phone") || settings?.phones[0];
+  const cta = content.text("header.cta_label");
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-20">
-        <Link to="/" aria-label="NR Enterprise OPC home"><Logo className="h-10 md:h-12" /></Link>
+      <div className="relative mx-auto flex h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-4 md:h-[5.75rem]">
+        <Link to="/" aria-label="NR Enterprise OPC home"><Logo slot="header" className="h-14 md:h-[4.75rem]" /></Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium lg:flex" aria-label="Main">
           <Link to="/" className="hover:text-secondary" activeOptions={{ exact: true }} activeProps={{ className: "text-secondary" }}>Home</Link>
@@ -95,7 +98,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-3">
           {phone && <a href={telHref(phone)} className="hidden items-center gap-2 text-sm font-medium text-secondary xl:flex"><Phone className="size-4" />{phone}</a>}
-          <Button size="sm" className="hidden sm:inline-flex" onClick={() => openQuote()}>Request a Quote</Button>
+          <Button size="sm" className="hidden sm:inline-flex" onClick={() => openQuote()}>{cta}</Button>
           <Sheet open={mobile} onOpenChange={setMobile}>
             <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger>
             <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-sm">
@@ -108,7 +111,7 @@ export function SiteHeader() {
                 ))}
                 {NAV.map((n) => <Link key={n.to} to={n.to} onClick={() => setMobile(false)} className="rounded-full px-4 py-2.5 font-medium hover:bg-accent">{n.label}</Link>)}
               </nav>
-              <Button className="mt-6 w-full" onClick={() => { setMobile(false); openQuote(); }}>Request a Quote</Button>
+              <Button className="mt-6 w-full" onClick={() => { setMobile(false); openQuote(); }}>{cta}</Button>
             </SheetContent>
           </Sheet>
         </div>

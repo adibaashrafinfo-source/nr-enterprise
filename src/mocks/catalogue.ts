@@ -128,7 +128,11 @@ export function catalogueRequest(method: string, path: string, query: Query, bod
     if (method === "GET") return { data: toAdmin(p, role) };
     write();
     if (method === "PUT") { validateProduct(body as ProductInput, p.id); applyProduct(p, body as ProductInput); return { data: toAdmin(p, role) }; }
-    if (method === "DELETE") { metaOf(p.id).is_active = false; return { data: { ok: true } }; }
+    if (method === "DELETE") {
+      const m2 = metaOf(p.id);
+      if (m2.is_active) { m2.is_active = false; return { data: { ok: true, archived: true } }; }
+      db.products.splice(db.products.indexOf(p), 1); return { data: { ok: true, archived: false } };
+    }
   }
   if ((m = path.match(/^\/products\/(\d+)\/images$/)) && method === "POST") {
     write();
@@ -201,6 +205,13 @@ export function catalogueRequest(method: string, path: string, query: Query, bod
     return { data: { ok: true } };
   }
   if (route === "GET /units") return { data: units };
+  if ((m = path.match(/^\/units\/([a-z0-9_-]+)$/i)) && method === "DELETE") {
+    write();
+    const code = m[1]!.toLowerCase();
+    if (db.products.some((p) => p.unit_code.toLowerCase() === code)) throw new ApiError(409, "conflict", "This unit is used by products.");
+    const i = units.findIndex((u) => u.code.toLowerCase() === code); if (i >= 0) units.splice(i, 1);
+    return { data: { ok: true } };
+  }
   if (route === "POST /units") {
     write();
     const input = body as Unit;

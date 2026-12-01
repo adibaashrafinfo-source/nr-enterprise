@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable, type Column } from "@/components/nre/DataTable";
 import { PageHeader } from "@/components/nre/PageHeader";
-import { useCatalogueAccess } from "@/components/catalogue/shared";
+import { DeleteButton, useCatalogueAccess } from "@/components/catalogue/shared";
 import { CUSTOMER_TYPES, CustomerFormDialog } from "@/components/parties/CustomerFormDialog";
 import { adminApi } from "@/lib/api";
 import { rowsToCustomers } from "@/lib/customer-import";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/admin/customers/")({
 const PER_PAGE = 25;
 
 function CustomerList() {
-  const { userId, role, ready, invalidate } = useCatalogueAccess();
+  const { userId, role, ready, canEdit, invalidate } = useCatalogueAccess();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -63,6 +63,7 @@ function CustomerList() {
     { key: "type", header: "Type", exportValue: (c) => CUSTOMER_TYPES[c.type], cell: (c) => CUSTOMER_TYPES[c.type] },
     { key: "sales", header: "Total sales", align: "right", exportValue: (c) => c.total_sales, cell: (c) => formatBDT(c.total_sales) },
     { key: "due", header: "Due balance", align: "right", exportValue: (c) => c.due_balance, cell: (c) => <span className={c.due_balance.startsWith("-") || c.due_balance === "0.00" ? "" : "font-semibold text-destructive"}>{formatBDT(c.due_balance)}</span> },
+    { key: "actions", header: "", align: "right", cell: (c) => canEdit ? <DeleteButton label={`Delete ${c.name}`} message={`Delete customer “${c.name}”? Customers with invoices are archived instead.`} onDelete={() => adminApi.deleteCustomer(c.id)} done={invalidate} /> : null },
   ];
   const dueColumns: Column<CustomerDue>[] = [
     { key: "inv", header: "Invoice", exportValue: (d) => d.invoice_no, cell: (d) => <span className="font-mono text-xs">{d.invoice_no}</span> },

@@ -133,6 +133,10 @@ export function purchaseRequest(method: string, path: string, query: Query, body
   if ((m = path.match(/^\/purchases\/(\d+)(\/status)?$/))) {
     const po = findPo(Number(m[1]));
     const received = po.items.some((i) => toScaled(i.qty_received) > 0n);
+    if (!m[2] && method === "DELETE") {
+      if ((po.status !== "draft" && po.status !== "cancelled") || received) throw new ApiError(409, "conflict", "Only draft or cancelled purchase orders without receipts can be deleted.");
+      purchases.splice(purchases.indexOf(po), 1); return { data: { ok: true } };
+    }
     if (m[2] && method === "POST") {
       const s = b["status"] as PurchaseStatus;
       if (s === "ordered" && po.status === "draft") po.status = "ordered";

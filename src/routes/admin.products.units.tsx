@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { FormDialog } from "@/components/nre/FormDialog";
 import { LoadingSkeleton } from "@/components/nre/LoadingSkeleton";
 import { PageHeader } from "@/components/nre/PageHeader";
-import { apiFieldErrors, Field, useCatalogueAccess } from "@/components/catalogue/shared";
+import { DeleteButton, apiFieldErrors, Field, useCatalogueAccess } from "@/components/catalogue/shared";
 import { adminApi } from "@/lib/api";
 import { adminUnitsQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
@@ -49,7 +49,7 @@ function Units() {
                 <TableRow key={u.code}>
                   <TableCell className="font-mono text-xs">{u.code}</TableCell><TableCell className="font-medium">{u.name}</TableCell>
                   <TableCell><Badge variant={u.is_active ? "secondary" : "outline"}>{u.is_active ? "Active" : "Inactive"}</Badge></TableCell>
-                  {canEdit && <TableCell className="text-right"><Button size="icon" variant="ghost" aria-label={`Edit ${u.code}`} onClick={() => open(u)}><Pencil className="size-4" /></Button></TableCell>}
+                  {canEdit && <TableCell className="text-right"><Button size="icon" variant="ghost" aria-label={`Edit ${u.code}`} onClick={() => open(u)}><Pencil className="size-4" /></Button><DeleteButton label={`Delete ${u.code}`} message={`Delete unit “${u.code}”? Units used by products cannot be deleted.`} onDelete={() => adminApi.deleteUnit(u.code)} done={invalidate} /></TableCell>}
                 </TableRow>
               ))}
             </TableBody>

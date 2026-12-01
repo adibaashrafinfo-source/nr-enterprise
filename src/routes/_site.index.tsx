@@ -13,6 +13,7 @@ import { canPrefetch } from "@/config/flags";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { ClientLogos, HomeProcess, SustainabilityBanner } from "@/components/site/TrustSections";
 import { pageHead } from "@/lib/seo";
+import { useSiteContent } from "@/lib/site-content";
 
 const TITLE = "NR Enterprise OPC — All Kinds of Garments Accessories";
 const DESC = "Labels, tags, stickers and trims for garment factories, buying houses and brands. Woven labels, hangtags, thread, elastic, drawcords and buttons from Dhaka.";
@@ -23,26 +24,22 @@ export const Route = createFileRoute("/_site/")({
   component: Home,
 });
 
-const HERO_SLIDES = [
-  { head: "All kinds of garments accessories,", accent: "under one roof.", sub: "Labels, tags, stickers and trims for garment factories, buying houses and brands." },
-  { head: "Woven labels & hangtags", accent: "that carry your brand.", sub: "Custom artwork, die cut, emboss and foil finishing, matched to your approved sample." },
-  { head: "Buttons, thread & zippers", accent: "ready for every line.", sub: "Metal snaps, shell buttons, sewing thread, elastic and drawcords from one trusted supplier." },
-  { head: "From brief to delivery,", accent: "on time, every time.", sub: "One team for artwork, production, quality check and delivery to your factory." },
-] as const;
 const HERO_MS = 3000;
 
 function HeroSection({ openQuote }: { openQuote: () => void }) {
+  const content = useSiteContent();
+  const HERO_SLIDES = content.slides;
   const [i, setI] = useState(0);
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % HERO_SLIDES.length), HERO_MS);
     return () => window.clearInterval(t);
   }, []);
-  const s = HERO_SLIDES[i]!;
+  const s = HERO_SLIDES[i % HERO_SLIDES.length]!;
   return (
     <section className="relative isolate flex min-h-[88svh] items-center overflow-hidden bg-ink-green text-on-dark">
-      <video className="hero-video absolute inset-0 -z-20 size-full object-cover" autoPlay muted loop playsInline preload="metadata" poster="/assets/site/hero-poster.jpg" aria-hidden="true" tabIndex={-1}>
-        <source src="/assets/site/hero.mp4" type="video/mp4" />
+      <video key={content.media("hero.video")} className="hero-video absolute inset-0 -z-20 size-full object-cover" autoPlay muted loop playsInline preload="metadata" poster={content.media("hero.poster")} aria-hidden="true" tabIndex={-1}>
+        <source src={content.media("hero.video")} type={content.media("hero.video").endsWith(".webm") ? "video/webm" : "video/mp4"} />
       </video>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/20" aria-hidden />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
@@ -90,6 +87,7 @@ const ABOUT_FEATURES = [
 const WHY_LIST = ["Wide product range under one roof", "Custom finishing on labels and tags", "Sustainable and recycled-quality material focus", "Sample and artwork support", "Professional support at every step"];
 
 function Home() {
+  const homeAbout = useSiteContent().text("home.about_text");
   const { openQuote } = useQuote();
   const featured = useQuery(productsQuery({ featured: 1, per_page: 8 }));
   const { data: categories = [] } = useQuery(categoriesQuery());
@@ -124,7 +122,7 @@ function Home() {
         <Reveal delay={120}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">About NR Enterprise OPC</p>
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Your trusted partner in garment accessories</h2>
-          <p className="mt-4 text-muted-foreground md:text-lg">We supply labels, tags, stickers and trims to garment factories, buying houses and brands, with consistent quality and support from artwork to delivery.</p>
+          <p className="mt-4 text-muted-foreground md:text-lg">{homeAbout}</p>
           <div className="mt-7 grid grid-cols-3 gap-3">
             {ABOUT_FEATURES.map((f) => <div key={f.title} className="rounded-2xl border bg-card p-3 text-center shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-4"><f.icon className="mx-auto size-7 text-primary" /><p className="mt-2 text-sm font-semibold leading-tight">{f.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{f.text}</p></div>)}
           </div>

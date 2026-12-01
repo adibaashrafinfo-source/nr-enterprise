@@ -121,6 +121,10 @@ export function salesRequest(method: string, path: string, query: Query, body: u
   }
   if ((m = path.match(/^\/orders\/(\d+)(\/status|\/convert)?$/))) {
     const o = findOrder(Number(m[1]));
+    if (!m[2] && method === "DELETE") {
+      if (o.status !== "quotation" && o.status !== "cancelled") throw new ApiError(409, "conflict", "Only quotations or cancelled orders can be deleted. Cancel the order first.");
+      orders.splice(orders.indexOf(o), 1); return { data: { ok: true } };
+    }
     if (!m[2] && method === "GET") return { data: { ...o, company } };
     if (!m[2] && method === "PUT") {
       if (o.status !== "quotation" && o.status !== "confirmed") throw new ApiError(409, "conflict", "Only quotations and confirmed orders can be edited.");

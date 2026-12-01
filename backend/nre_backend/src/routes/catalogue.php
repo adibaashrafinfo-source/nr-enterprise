@@ -39,6 +39,12 @@ Router::add('POST', '/units', 'M', function (Request $r) {
     Response::ok(['code' => $code, 'name' => $name, 'is_active' => true], null, 201);
 });
 
+Router::add('DELETE', '/units/{slug}', 'M', function (Request $r) {
+    $u = needRow(Db::one('SELECT code FROM units WHERE LOWER(code)=?', [strtolower((string)$r->params['slug'])]), 'Unit'); $code = (string)$u['code'];
+    if ((int)Db::val('SELECT COUNT(*) FROM products WHERE unit_code=?', [$code]) > 0) throw new ApiException('IN_USE', 'This unit is used by products.', 409);
+    Db::exec('DELETE FROM units WHERE code=?', [$code]); Audit::log('units', 'DELETE', $code); Response::ok(['ok' => true]);
+});
+
 function productFields(array $d, ?array $cur): array
 {
     $d = $d + ($cur ?? []);

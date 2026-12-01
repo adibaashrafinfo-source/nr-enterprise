@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import { DataTable, type Column } from "@/components/nre/DataTable";
 import { PageHeader } from "@/components/nre/PageHeader";
-import { Field, apiFieldErrors, useCatalogueAccess } from "@/components/catalogue/shared";
+import { DeleteButton, Field, apiFieldErrors, useCatalogueAccess } from "@/components/catalogue/shared";
 import { adminApi } from "@/lib/api";
 import { customersQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
@@ -26,7 +26,7 @@ const digits = (p: string) => p.replace(/[^\d]/g, "");
 const PER = 25;
 
 function Enquiries() {
-  const { userId, role, ready, invalidate } = useCatalogueAccess();
+  const { userId, role, ready, canEdit, invalidate } = useCatalogueAccess();
   const [q, setQ] = useState(""); const [page, setPage] = useState(1); const [status, setStatus] = useState<EnquiryStatus | "">("");
   const [openId, setOpenId] = useState<number | null>(null);
   const list = useQuery({ queryKey: ["admin", userId, role, "enquiries", "list", { q, page, status }], queryFn: () => adminApi.enquiries({ page, per_page: PER, ...(q ? { q } : {}), ...(status ? { status } : {}) }), enabled: ready });
@@ -36,6 +36,7 @@ function Enquiries() {
     { key: "p", header: "Phone", exportValue: (e) => e.phone, cell: (e) => e.phone },
     { key: "pr", header: "Product / qty", exportValue: (e) => [e.product_name, e.quantity].filter(Boolean).join(" · "), cell: (e) => [e.product_name, e.quantity].filter(Boolean).join(" · ") || "—" },
     { key: "s", header: "Status", exportValue: (e) => ENQUIRY_STATUS[e.status], cell: (e) => pill(e.status) },
+    { key: "actions", header: "", align: "right", cell: (e) => canEdit ? <DeleteButton label={`Delete enquiry from ${e.name}`} message={`Delete the enquiry from “${e.name}” and its attachment? This cannot be undone.`} onDelete={() => adminApi.deleteEnquiry(e.id)} done={invalidate} /> : null },
   ];
   const chip = (s: EnquiryStatus | "", label: string) => ({ id: s || "all", label, active: status === s, onSelect: () => { setStatus(s); setPage(1); } });
   return (

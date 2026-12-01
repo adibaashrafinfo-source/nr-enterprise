@@ -700,5 +700,53 @@
 "method": "GET",
 "path": "/activity-log",
 "role": "A"
+},
+{
+"group": "Enquiries",
+"method": "DELETE",
+"path": "/enquiries/{id}",
+"role": "M"
+},
+{
+"group": "Sales",
+"method": "DELETE",
+"path": "/orders/{id}",
+"role": "M"
+},
+{
+"group": "Purchases",
+"method": "DELETE",
+"path": "/purchases/{id}",
+"role": "M"
+},
+{
+"group": "Catalogue",
+"method": "DELETE",
+"path": "/units/{slug}",
+"role": "M"
+},
+{
+"group": "Content",
+"method": "GET",
+"path": "/public/site-content",
+"role": "P"
+},
+{
+"group": "Content",
+"method": "GET",
+"path": "/site-content",
+"role": "M"
+},
+{
+"group": "Content",
+"method": "PUT",
+"path": "/site-content",
+"role": "M"
+},
+{
+"group": "Content",
+"method": "POST",
+"path": "/site-content/media",
+"role": "M"
 }
 ]

@@ -278,7 +278,7 @@ final class Upload
     public static function storageDir(): string { return rtrim((string)(Config::get('STORAGE_DIR') ?: NRE_ROOT . '/storage'), '/'); }
 
     /** returns the temp file array or null if none provided; throws on invalid */
-    private static function file(array $files, string $field, bool $required): ?array
+    private static function file(array $files, string $field, bool $required, int $maxMb = 5): ?array
     {
         $f = $files[$field] ?? null;
         if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -287,7 +287,7 @@ final class Upload
         }
         if (is_array($f['name'])) throw new ApiException('VALIDATION', 'Upload one file only', 422, [$field => 'One file only']);
         if ($f['error'] !== UPLOAD_ERR_OK) throw new ApiException('VALIDATION', 'Upload failed', 422, [$field => 'Upload failed']);
-        if ($f['size'] > 5 * 1024 * 1024) throw new ApiException('VALIDATION', 'File too large (max 5 MB)', 422, [$field => 'Max 5 MB']);
+        if ($f['size'] > $maxMb * 1024 * 1024) throw new ApiException('VALIDATION', "File too large (max {$maxMb} MB)", 422, [$field => "Max {$maxMb} MB"]);
         if (!is_uploaded_file($f['tmp_name']) && Config::get('APP_ENV') !== 'testing') throw new ApiException('VALIDATION', 'Invalid upload', 422, [$field => 'Invalid upload']);
         return $f;
     }
@@ -322,6 +322,21 @@ final class Upload
         $ok = match ($ext) { 'jpg' => imagejpeg($im, $dest, 86), 'png' => imagepng($im, $dest, 6), 'webp' => imagewebp($im, $dest, 84) };
         imagedestroy($im);
         if (!$ok) throw new RuntimeException('Cannot save image');
+        @chmod($dest, 0644);
+        return '/uploads/' . $sub . '/' . $name;
+    }
+    /** mp4 / webm video stored as-is in uploads/<sub>/ (for the hero background). Max 25 MB. */
+    public static function video(array $files, string $field, string $sub): string
+    {
+        $f = self::file($files, $field, true, 25);
+        $mime = self::mime($f['tmp_name']);
+        $ext = ['video/mp4' => 'mp4', 'video/webm' => 'webm'][$mime] ?? null;
+        if ($ext === null) throw new ApiException('VALIDATION', 'Only MP4 or WebM video is allowed', 422, [$field => 'Invalid video type']);
+        $dir = self::uploadsDir() . '/' . $sub;
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new RuntimeException('Cannot create upload dir');
+        $name = bin2hex(random_bytes(12)) . '.' . $ext;
+        $dest = $dir . '/' . $name;
+        if (!@move_uploaded_file($f['tmp_name'], $dest) && !(Config::get('APP_ENV') === 'testing' && @copy($f['tmp_name'], $dest))) throw new RuntimeException('Cannot store video');
         @chmod($dest, 0644);
         return '/uploads/' . $sub . '/' . $name;
     }

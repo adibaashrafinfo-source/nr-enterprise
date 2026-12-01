@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
@@ -17,6 +19,17 @@ export function useCatalogueAccess() {
     canEdit: role === "admin" || role === "manager",
     invalidate: () => qc.invalidateQueries({ queryKey: ["admin", user?.id ?? 0] }).then(() => qc.invalidateQueries({ queryKey: ["public"] })),
   };
+}
+
+/** Trash icon button with a confirm step; shows the API error (e.g. "in use") as a toast. */
+export function DeleteButton({ label, message, onDelete, done }: { label: string; message: string; onDelete: () => Promise<unknown>; done?: () => unknown }) {
+  return (
+    <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label={label} title={label}
+      onClick={async () => {
+        if (!window.confirm(message)) return;
+        try { await onDelete(); toast.success("Deleted."); await done?.(); } catch (e) { apiFieldErrors(e); }
+      }}><Trash2 className="size-4" /></Button>
+  );
 }
 
 /** Shows an API error as a toast and returns its per-field messages. */

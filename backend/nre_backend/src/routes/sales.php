@@ -101,3 +101,11 @@ Router::add('GET', '/challans/{id}', 'S', function (Request $r) {
         Db::all('SELECT description, unit_code, quantity FROM invoice_items WHERE invoice_id=? ORDER BY sort_order, id', [$c['invoice_id']]));
     Response::ok($o);
 });
+
+Router::add('DELETE', '/orders/{id}', 'M', function (Request $r) {
+    $id = (int)$r->params['id']; $o = needRow(Db::one('SELECT status FROM sales_orders WHERE id=?', [$id]), 'Order');
+    if (!in_array($o['status'], ['quotation', 'cancelled'], true)) throw new ApiException('IN_USE', 'Only quotations or cancelled orders can be deleted. Cancel the order first.', 409);
+    if ((int)Db::val('SELECT COUNT(*) FROM invoices WHERE order_id=?', [$id]) > 0) throw new ApiException('IN_USE', 'This order already has an invoice.', 409);
+    Db::tx(function () use ($id) { Db::exec('DELETE FROM sales_order_items WHERE order_id=?', [$id]); Db::exec('DELETE FROM sales_orders WHERE id=?', [$id]); });
+    Audit::log('sales_orders', 'DELETE', $id); Response::ok(['ok' => true]);
+});

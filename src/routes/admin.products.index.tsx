@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Archive, ImageOff, Pencil, Plus } from "lucide-react";
+import { Archive, ImageOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,15 @@ function ProductList() {
     try { await adminApi.archiveProduct(p.id); toast.success("Product archived."); await invalidate(); } catch (e) { apiFieldErrors(e); }
   };
 
+  const remove = async (p: AdminProductSummary) => {
+    if (!window.confirm(`Delete “${p.name}” permanently? Products that already have stock or sales history cannot be deleted; they are archived instead.`)) return;
+    try {
+      const r = await adminApi.deleteProduct(p.id);
+      toast.success(r.archived ? "Product has history, so it was archived instead." : "Product deleted.");
+      await invalidate();
+    } catch (e) { apiFieldErrors(e); }
+  };
+
   const columns: Column<AdminProductSummary>[] = [
     { key: "image", header: "Image", exportValue: (p) => p.primary_image ?? "", cell: (p) => p.primary_image
       ? <img src={p.primary_image} alt="" className="size-11 rounded-lg border object-cover" loading="lazy" />
@@ -54,6 +63,7 @@ function ProductList() {
       <div className="flex justify-end gap-1">
         <Button asChild size="icon" variant="ghost" aria-label={`Open ${p.name}`}><Link to="/admin/products/$productId" params={{ productId: String(p.id) }}><Pencil className="size-4" /></Link></Button>
         {canEdit && p.is_active && <Button size="icon" variant="ghost" aria-label={`Archive ${p.name}`} onClick={() => void archive(p)}><Archive className="size-4" /></Button>}
+        {canEdit && <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label={`Delete ${p.name}`} title="Delete" onClick={() => void remove(p)}><Trash2 className="size-4" /></Button>}
       </div>) },
   ];
 

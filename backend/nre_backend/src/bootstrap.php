@@ -26,7 +26,7 @@ function nre_boot(?array $config = null): void
 
 function nre_register_routes(): void
 {
-    foreach (['auth', 'public', 'dashboard', 'catalogue', 'stock', 'customers', 'suppliers', 'sales', 'purchases', 'reports', 'enquiries', 'content', 'settings'] as $r) require_once __DIR__ . "/routes/$r.php";
+    foreach (['auth', 'public', 'dashboard', 'catalogue', 'stock', 'customers', 'suppliers', 'sales', 'purchases', 'reports', 'enquiries', 'content', 'sitecontent', 'settings'] as $r) require_once __DIR__ . "/routes/$r.php";
 }
 
 function nre_handle(?Request $req = null): void

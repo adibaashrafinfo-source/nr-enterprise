@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/nre/DataTable";
 import { PageHeader } from "@/components/nre/PageHeader";
-import { useCatalogueAccess } from "@/components/catalogue/shared";
+import { DeleteButton, useCatalogueAccess } from "@/components/catalogue/shared";
+import { adminApi } from "@/lib/api";
 import { SupplierFormDialog } from "@/components/parties/SupplierFormDialog";
 import { formatBDT } from "@/lib/money";
 import { suppliersQuery } from "@/lib/queries";
@@ -35,6 +36,7 @@ function SupplierList() {
     { key: "purchased", header: "Total purchased", align: "right", exportValue: (s) => s.total_purchased, cell: (s) => formatBDT(s.total_purchased) },
     { key: "paid", header: "Paid", align: "right", exportValue: (s) => s.paid, cell: (s) => formatBDT(s.paid) },
     { key: "payable", header: "Payable", align: "right", exportValue: (s) => s.payable_balance, cell: (s) => <span className="font-semibold">{formatBDT(s.payable_balance)}</span> },
+    { key: "actions", header: "", align: "right", cell: (s) => <DeleteButton label={`Delete ${s.name}`} message={`Delete supplier “${s.name}”? Suppliers with purchases are archived instead.`} onDelete={() => adminApi.deleteSupplier(s.id)} done={invalidate} /> },
   ];
 
   return (

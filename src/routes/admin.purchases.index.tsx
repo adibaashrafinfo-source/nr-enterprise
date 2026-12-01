@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable, type Column } from "@/components/nre/DataTable";
 import { EmptyState } from "@/components/nre/EmptyState";
 import { PageHeader } from "@/components/nre/PageHeader";
-import { useCatalogueAccess } from "@/components/catalogue/shared";
+import { DeleteButton, useCatalogueAccess } from "@/components/catalogue/shared";
+import { adminApi } from "@/lib/api";
 import { PURCHASE_STATUS, PurchaseStatusPill, encodeLines } from "@/components/purchases/shared";
 import { formatBDT, formatQty } from "@/lib/money";
 import { purchasesQuery, reorderSuggestionsQuery } from "@/lib/queries";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/admin/purchases/")({
 
 const PER_PAGE = 25;
 function PurchasesPage() {
-  const { userId, role, ready, canEdit } = useCatalogueAccess();
+  const { userId, role, ready, canEdit, invalidate } = useCatalogueAccess();
   const [q, setQ] = useState(""); const [page, setPage] = useState(1); const [status, setStatus] = useState<PurchaseStatus | "">("");
   const list = useQuery({ ...purchasesQuery(userId, role, { page, per_page: PER_PAGE, ...(q ? { q } : {}), ...(status ? { status } : {}) }), enabled: ready && canEdit });
   const reorder = useQuery({ ...reorderSuggestionsQuery(userId, role), enabled: ready && canEdit });
@@ -36,6 +37,7 @@ function PurchasesPage() {
     { key: "total", header: "Total", align: "right", exportValue: (p) => p.total, cell: (p) => formatBDT(p.total) },
     { key: "recv", header: "Received value", align: "right", exportValue: (p) => p.received_value, cell: (p) => formatBDT(p.received_value) },
     { key: "status", header: "Status", exportValue: (p) => PURCHASE_STATUS[p.status], cell: (p) => <PurchaseStatusPill status={p.status} /> },
+    { key: "actions", header: "", align: "right", cell: (p) => p.status === "draft" || p.status === "cancelled" ? <DeleteButton label={`Delete ${p.po_no}`} message={`Delete ${p.po_no}? This cannot be undone.`} onDelete={() => adminApi.deletePurchase(p.id)} done={invalidate} /> : null },
   ];
   const chip = (s: PurchaseStatus | "", label: string) => ({ id: s || "all", label, active: status === s, onSelect: () => { setStatus(s); setPage(1); } });
   const suggestions = reorder.data ?? [];

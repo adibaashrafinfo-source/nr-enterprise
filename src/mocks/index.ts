@@ -6,7 +6,7 @@ import * as db from "./seed";
 import { isSalesPath, salesRequest } from "./sales";
 import { isPartyPath, partyRequest } from "./parties";
 import { isPurchasePath, purchaseRequest } from "./purchases";
-import { addPublicEnquiry, backofficeRequest, isBackofficePath, logActivity, publicCertifications, publicClients } from "./backoffice";
+import { addPublicEnquiry, backofficeRequest, siteContentStore, isBackofficePath, logActivity, publicCertifications, publicClients } from "./backoffice";
 import { isStockPath, lowStockCount, stockRequest, stockValueTotal } from "./stock";
 import { variantEntries, catalogueRequest, isCatalogueAdminPath, isPublic, publicVariants } from "./catalogue";
 
@@ -82,6 +82,7 @@ function route_(method: string, path: string, query: Query, body: unknown): unkn
   const route = `${method} ${path}`;
 
   if (route === "GET /public/settings") return { data: db.settings };
+  if (route === "GET /public/site-content") return { data: { ...siteContentStore } };
   if (route === "GET /public/categories") return { data: db.categories.map((c) => ({ ...c, product_count: db.products.filter((p) => p.category.id === c.id && isPublic(p)).length })) };
   if (route === "GET /public/clients") return { data: publicClients() };
   if (route === "GET /public/certifications") return { data: publicCertifications() };
