@@ -132,6 +132,7 @@ const TEXT_GROUPS: { title: string; fields: TextField[] }[] = [
     { key: "about.md_message", label: "Message", hint: "Leave a blank line between paragraphs.", long: true, max: 2000 },
   ] },
   { title: "Footer", fields: [
+    { key: "footer.emails", label: "Emails shown in the footer", hint: "One email per line.", long: true, max: 600 },
     { key: "footer.about", label: "Text under the company name", hint: "Leave empty to use the tagline.", max: 400 },
     { key: "footer.copyright", label: "Copyright line", hint: "The year is added automatically.", max: 200 },
   ] },

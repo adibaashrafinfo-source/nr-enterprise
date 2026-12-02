@@ -16,6 +16,7 @@ export const TEXT_DEFAULTS = {
   "header.phone": "",
   "header.cta_label": "Request a Quote",
   "footer.about": "",
+  "footer.emails": "cs@nrenterpriseopc.com",
   "footer.copyright": "NR Enterprise OPC. All rights reserved.",
   "contact.banner_title": "Contact & Request a Quote",
   "contact.banner_text": "Tell us about your next order. Our team is ready to help with artwork, samples and options.",

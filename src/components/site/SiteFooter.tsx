@@ -21,7 +21,7 @@ export function SiteFooter() {
           <ul className="mt-6 space-y-2 text-sm opacity-85">
             {s?.address && <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" />{s.address}</li>}
             {s?.phones.map((p) => <li key={p}><a href={telHref(p)} className="flex gap-2 hover:underline"><Phone className="mt-0.5 size-4 shrink-0" />{p}</a></li>)}
-            {s?.emails.map((e) => <li key={e}><a href={`mailto:${e}`} className="flex gap-2 hover:underline"><Mail className="mt-0.5 size-4 shrink-0" />{e}</a></li>)}
+            {content.text("footer.emails").split("\n").map((x) => x.trim()).filter(Boolean).map((e) => <li key={e}><a href={`mailto:${e}`} className="flex gap-2 hover:underline"><Mail className="mt-0.5 size-4 shrink-0" />{e}</a></li>)}
           </ul>
           {(s?.facebook_url || s?.youtube_url) && (
             <div className="mt-4 flex gap-3">
