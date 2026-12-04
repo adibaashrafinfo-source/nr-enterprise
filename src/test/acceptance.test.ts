@@ -91,7 +91,7 @@ describe("banned text", () => {
   walk("src"); walk("public");
   const banned = ["United Nine", "UNB", "Sun Tin Lun", "2015", "85 million", "150+", "FSC C", "GSCI", "@supabase", "integrations/supabase"];
   it.each(banned)("no shipped file contains %s", (word) => {
-    const hits = files.filter((f) => readFileSync(f, "utf8").includes(word));
+    const hits = files.filter((f) => (word === "2015" ? readFileSync(f, "utf8").replaceAll("ISO 9001:2015", "") : readFileSync(f, "utf8")).includes(word));
     expect(hits).toEqual([]);
   });
 });

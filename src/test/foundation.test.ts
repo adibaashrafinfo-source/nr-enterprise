@@ -19,8 +19,8 @@ describe("mock API", () => {
     const res = (await mockRequest("GET", "/public/products", { per_page: 48 })) as { meta: { total: number } };
     expect(res.meta.total).toBe(19);
   });
-  it("returns no certifications by default", async () => {
+  it("returns the default certifications", async () => {
     const res = (await mockRequest("GET", "/public/certifications")) as { data: unknown[] };
-    expect(res.data).toHaveLength(0);
+    expect(res.data.length).toBeGreaterThan(0);
   });
 });

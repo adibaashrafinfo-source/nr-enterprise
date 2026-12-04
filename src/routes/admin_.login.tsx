@@ -48,7 +48,7 @@ function Login() {
         </div>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
         <Link to="/admin/forgot-password" className="block text-center text-sm text-secondary hover:underline">Forgot password?</Link>
-        {USE_MOCK && <p className="rounded-xl bg-yellow-soft p-3 text-xs">Demo: admin@nre.test / manager@nre.test / staff@nre.test / pending@nre.test, password <b>password123</b></p>}
+        {USE_MOCK && <p className="rounded-xl bg-yellow-soft p-3 text-xs">Preview mode: admin@nre.test, password <b>password123</b></p>}
       </form>
     </div>
   );
