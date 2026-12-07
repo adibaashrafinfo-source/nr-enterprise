@@ -79,4 +79,26 @@ describe("purchases and receiving", () => {
     const s = list.find((x) => x.variant_id === v.id)!;
     expect(s.last_rate).toBe("15.50"); expect(s.suggested_qty).toBe("10.000");
   });
+
+  it("advance paid with the PO becomes a linked payment: paid, due and the has_due filter follow", async () => {
+    await login("manager@nre.test");
+    const v = await variant();
+    const po = await one<PurchaseDetail>(mockRequest("POST", "/purchases", {}, { supplier_id: 1, status: "ordered", advance: "100", items: [{ variant_id: v.id, qty_ordered: "20", rate: "15.50" }] }));
+    expect(po.total).toBe("310.00"); expect(po.paid).toBe("100.00"); expect(po.due).toBe("210.00");
+    expect(po.payments).toHaveLength(1);
+    const dues = (await mockRequest("GET", "/purchases", { has_due: 1 })) as { data: { id: number }[] };
+    expect(dues.data.some((x) => x.id === po.id)).toBe(true);
+    await mockRequest("POST", "/suppliers/1/payments", {}, { amount: "210", method: "cash", purchase_id: po.id });
+    const after = await one<PurchaseDetail>(mockRequest("GET", `/purchases/${po.id}`));
+    expect(after.due).toBe("0.00");
+    const dues2 = (await mockRequest("GET", "/purchases", { has_due: 1 })) as { data: { id: number }[] };
+    expect(dues2.data.some((x) => x.id === po.id)).toBe(false);
+  });
+
+  it("advance above the total is refused", async () => {
+    await login("manager@nre.test");
+    const v = await variant();
+    const err = await mockRequest("POST", "/purchases", {}, { supplier_id: 1, advance: "999", items: [{ variant_id: v.id, qty_ordered: "1", rate: "2" }] }).catch((e) => e) as ApiError;
+    expect(err.status).toBe(422);
+  });
 });

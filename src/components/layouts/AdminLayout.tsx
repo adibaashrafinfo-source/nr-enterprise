@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, Boxes, ChevronDown, ClipboardList, FileText, Globe, Inbox, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, Settings, ShoppingCart, Truck, Users } from "lucide-react";
+import { BarChart3, Boxes, ChevronDown, ClipboardList, FileText, Globe, Inbox, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, Settings, ShoppingCart, Truck, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/nre/Logo";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ export const ADMIN_NAV: { to: string; label: string; icon: typeof Package; min: 
   { to: "/admin/customers", label: "Customers", icon: Users, min: "staff" },
   { to: "/admin/suppliers", label: "Suppliers", icon: Truck, min: "manager" },
   { to: "/admin/purchases", label: "Purchases", icon: ShoppingCart, min: "staff" },
+  { to: "/admin/dues", label: "Dues", icon: Wallet, min: "staff" },
   { to: "/admin/enquiries", label: "Enquiries", icon: Inbox, min: "staff" },
   { to: "/admin/reports", label: "Reports", icon: BarChart3, min: "manager" },
   { to: "/admin/content", label: "Website content", icon: Globe, min: "manager" },

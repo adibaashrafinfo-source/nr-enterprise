@@ -138,9 +138,10 @@ final class Shape
     public static function purchaseRow(array $p): array
     {
         return ['id' => (int)$p['id'], 'po_no' => $p['po_no'], 'supplier_id' => (int)$p['supplier_id'], 'supplier_name' => $p['supplier_name'], 'order_date' => $p['order_date'], 'expected_date' => $p['expected_date'],
-            'bill_no' => $p['bill_no'], 'notes' => $p['notes'], 'status' => $p['status'], 'total' => self::dec($p['total']), 'received_value' => self::dec($p['received_value'] ?? 0)];
+            'bill_no' => $p['bill_no'], 'notes' => $p['notes'], 'status' => $p['status'], 'total' => self::dec($p['total']), 'received_value' => self::dec($p['received_value'] ?? 0),
+            'paid' => self::dec($p['paid'] ?? 0), 'due' => self::dec(max((float)$p['total'] - (float)($p['paid'] ?? 0), 0))];
     }
-    public const PURCHASE_SELECT = 'SELECT po.*, s.name AS supplier_name, (SELECT COALESCE(SUM(received_value),0) FROM purchase_order_items WHERE po_id=po.id) AS received_value FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id';
+    public const PURCHASE_SELECT = 'SELECT po.*, s.name AS supplier_name, (SELECT COALESCE(SUM(received_value),0) FROM purchase_order_items WHERE po_id=po.id) AS received_value, (SELECT COALESCE(SUM(amount),0) FROM supplier_payments WHERE po_id=po.id) AS paid FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id';
     public static function supplierPayment(array $p): array
     {
         return ['id' => (int)$p['id'], 'voucher_no' => $p['voucher_no'], 'supplier_id' => (int)$p['supplier_id'], 'supplier_name' => $p['supplier_name'], 'payment_date' => $p['payment_date'], 'method' => $p['method'],

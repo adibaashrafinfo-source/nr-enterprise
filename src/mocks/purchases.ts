@@ -9,7 +9,7 @@ import { findEntry, onHand, post } from "./stock";
 import { variantEntries } from "./catalogue";
 
 type Query = Record<string, string | number | undefined>;
-type Po = Omit<PurchaseOrder, "total" | "received_value"> & { items: PurchaseItem[] };
+type Po = Omit<PurchaseOrder, "total" | "received_value" | "paid" | "due"> & { items: PurchaseItem[] };
 export const purchases: Po[] = [];
 let itemSeq = 0;
 
@@ -22,7 +22,9 @@ const nextNo = (prefix: string, list: string[]) => `${prefix}-${String(list.redu
 const pending = (i: PurchaseItem) => addQty(i.qty_ordered, `-${i.qty_received}`);
 const view = (po: Po): PurchaseOrder => {
   const { items, ...h } = po;
-  return { ...h, total: addMoney(...items.map((i) => i.line_total)), received_value: addMoney(...items.map((i) => mulMoney(i.qty_received, i.rate))) };
+  const total = addMoney(...items.map((i) => i.line_total));
+  const paid = addMoney(...supplierPayments.filter((p) => p.purchase_id === po.id).map((p) => p.amount));
+  return { ...h, total, received_value: addMoney(...items.map((i) => mulMoney(i.qty_received, i.rate))), paid, due: toScaled(subMoney(total, paid)) > 0n ? subMoney(total, paid) : "0.00" };
 };
 const supplierOf = (id: number) => {
   const s = db.suppliers.find((x) => x.id === id);
@@ -118,8 +120,8 @@ export function purchaseRequest(method: string, path: string, query: Query, body
   }
   if (route === "GET /purchases") {
     const st = String(query["status"] ?? ""); const sup = Number(query["supplier_id"] ?? 0); const term = String(query["q"] ?? "").toLowerCase();
-    const from = str(query["from"]); const to = str(query["to"]);
-    const list = purchases.map(view).filter((p) => (!st || p.status === st) && (!sup || p.supplier_id === sup) && (!from || p.order_date >= from) && (!to || p.order_date <= to)
+    const from = str(query["from"]); const to = str(query["to"]); const hasDue = String(query["has_due"] ?? "") === "1";
+    const list = purchases.map(view).filter((p) => (!hasDue || (p.status !== "cancelled" && p.status !== "draft" && toScaled(p.due) > 0n)) && (!st || p.status === st) && (!sup || p.supplier_id === sup) && (!from || p.order_date >= from) && (!to || p.order_date <= to)
       && (!term || `${p.po_no} ${p.supplier_name} ${p.bill_no ?? ""}`.toLowerCase().includes(term))).reverse();
     const page = Math.max(1, Number(query["page"] ?? 1)); const per_page = Math.min(100, Math.max(1, Number(query["per_page"] ?? 25)));
     return { data: list.slice((page - 1) * per_page, page * per_page), meta: { page, per_page, total: list.length } };
@@ -127,7 +129,17 @@ export function purchaseRequest(method: string, path: string, query: Query, body
   if (route === "POST /purchases") {
     const h = header(b); const items = cleanLines(b["items"]);
     const po: Po = { ...h, id: purchases.length + 1, po_no: nextNo("PO", purchases.map((p) => p.po_no)), status: b["status"] === "draft" ? "draft" : "ordered", items };
+    const adv = b["advance"] === undefined || b["advance"] === null || b["advance"] === "" ? null : String(b["advance"]);
+    if (adv !== null) {
+      const total = addMoney(...items.map((i) => i.line_total));
+      if (!MONEY.test(adv)) throw new ApiError(422, "validation_error", "Please fix the highlighted fields.", { advance: "Enter a valid amount." });
+      if (toScaled(adv) > toScaled(total)) throw new ApiError(422, "validation_error", "Please fix the highlighted fields.", { advance: "More than the total." });
+    }
     purchases.push(po);
+    if (adv !== null && toScaled(adv) > 0n) {
+      supplierPayments.push({ id: supplierPayments.length + 1, voucher_no: nextNo("SV", supplierPayments.map((x) => x.voucher_no)), supplier_id: po.supplier_id, supplier_name: po.supplier_name, payment_date: po.order_date,
+        method: "cash", reference_no: null, amount: Number(adv).toFixed(2), purchase_id: po.id, po_no: po.po_no, note: `Advance with ${po.po_no}` });
+    }
     return { data: detail(po) };
   }
   if ((m = path.match(/^\/purchases\/(\d+)(\/status)?$/))) {

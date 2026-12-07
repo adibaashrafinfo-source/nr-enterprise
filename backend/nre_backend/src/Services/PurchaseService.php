@@ -44,6 +44,14 @@ final class PurchaseService
             foreach ($items as $r) Db::insert('purchase_order_items', ['po_id' => $id] + $r);
             self::recalc($id);
             Audit::log('purchase_orders', 'INSERT', $id);
+            // Advance paid with the order is stored as a normal supplier payment linked to this PO.
+            $adv = isset($d['advance']) && $d['advance'] !== '' && $d['advance'] !== null ? $d['advance'] : null;
+            if ($adv !== null) {
+                if (!is_numeric($adv) || (float)$adv < 0) throw new ApiException('VALIDATION', 'Advance must be a number', 422, ['advance' => 'Enter a valid amount']);
+                $total = (float)Db::val('SELECT total FROM purchase_orders WHERE id=?', [$id]);
+                if ((float)$adv > $total + 0.004) throw new ApiException('VALIDATION', 'Advance cannot be more than the order total', 422, ['advance' => 'More than the total']);
+                if ((float)$adv > 0) self::supplierPayment((int)$h['supplier_id'], ['payment_date' => $h['order_date'], 'method' => (string)($d['advance_method'] ?? 'cash'), 'amount' => (string)$adv, 'purchase_id' => $id, 'note' => 'Advance with ' . $h['po_no']]);
+            }
             return $id;
         });
     }

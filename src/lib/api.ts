@@ -75,7 +75,7 @@ export interface CustomerListQuery { q?: string; type?: string; has_due?: 1; pag
 export interface LedgerRange { from?: string; to?: string }
 export type CustomerProfile = Customer & { invoices: Invoice[]; payments: Pick<Payment, "id" | "receipt_no" | "payment_date" | "amount">[] };
 export type SupplierProfile = Supplier & { purchases: { id: number; po_no: string; date: string; received_value: string }[]; payments: SupplierPayment[] };
-export interface PurchaseListQuery { q?: string; status?: PurchaseStatus; supplier_id?: number; from?: string; to?: string; page?: number; per_page?: number }
+export interface PurchaseListQuery { q?: string; status?: PurchaseStatus; supplier_id?: number; from?: string; to?: string; has_due?: 1; page?: number; per_page?: number }
 export interface ReportRange { from?: string; to?: string }
 export interface GroupRow { key: string; label: string; count: number; total: string }
 export interface StockReportRow { variant_id: number; sku: string; display_name: string; category_name: string; unit_code: string; qty_on_hand: string; purchase_price: string; value: string }

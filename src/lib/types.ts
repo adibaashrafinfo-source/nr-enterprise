@@ -104,9 +104,9 @@ export interface VariantPick { id: number; sku: string; display_name: string; un
 export interface StockMovement { id: number; variant_id: number; sku: string; type: string; qty: Decimal; ref: string | null; created_at: string }
 export type PurchaseStatus = "draft" | "ordered" | "partial" | "received" | "cancelled";
 export interface PurchaseItem { id: number; variant_id: number; display_name: string; sku: string; unit_code: string; qty_ordered: Decimal; qty_received: Decimal; rate: Decimal; line_total: Decimal }
-export interface PurchaseOrder { id: number; po_no: string; supplier_id: number; supplier_name: string; order_date: string; expected_date: string | null; bill_no: string | null; notes: string | null; status: PurchaseStatus; total: Decimal; received_value: Decimal }
+export interface PurchaseOrder { id: number; po_no: string; supplier_id: number; supplier_name: string; order_date: string; expected_date: string | null; bill_no: string | null; notes: string | null; status: PurchaseStatus; total: Decimal; received_value: Decimal; /** Advance + later payments linked to this PO. */ paid: Decimal; due: Decimal }
 export interface PurchaseLineInput { variant_id: number; qty_ordered: Decimal; rate: Decimal }
-export interface PurchaseInput { supplier_id: number; order_date: string; expected_date: string | null; bill_no: string | null; notes: string | null; status?: "draft" | "ordered"; items: PurchaseLineInput[] }
+export interface PurchaseInput { supplier_id: number; order_date: string; expected_date: string | null; bill_no: string | null; notes: string | null; status?: "draft" | "ordered"; /** Paid with the order; saved as a supplier payment. */ advance?: Decimal | null; items: PurchaseLineInput[] }
 export type PaidMethod = Exclude<PaymentMethod, "credit_note">;
 export interface SupplierPayment { id: number; voucher_no: string; supplier_id: number; supplier_name: string; payment_date: string; method: PaidMethod; reference_no: string | null; amount: Decimal; purchase_id: number | null; po_no: string | null; note: string | null }
 export interface SupplierPaymentInput { payment_date: string; method: PaidMethod; reference_no: string | null; amount: Decimal; purchase_id: number | null; note: string | null }

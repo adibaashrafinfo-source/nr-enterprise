@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/nre/PageHeader";
 import { DeleteButton, useCatalogueAccess } from "@/components/catalogue/shared";
 import { adminApi } from "@/lib/api";
 import { PURCHASE_STATUS, PurchaseStatusPill, encodeLines } from "@/components/purchases/shared";
-import { formatBDT, formatQty } from "@/lib/money";
+import { formatBDT, formatQty, toScaled } from "@/lib/money";
 import { purchasesQuery, reorderSuggestionsQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
 import type { PurchaseOrder, PurchaseStatus, ReorderSuggestion } from "@/lib/types";
@@ -35,6 +35,8 @@ function PurchasesPage() {
     { key: "exp", header: "Expected", exportValue: (p) => p.expected_date ?? "", cell: (p) => p.expected_date ?? "—" },
     { key: "bill", header: "Bill no.", exportValue: (p) => p.bill_no ?? "", cell: (p) => p.bill_no ?? "—" },
     { key: "total", header: "Total", align: "right", exportValue: (p) => p.total, cell: (p) => formatBDT(p.total) },
+    { key: "paid", header: "Advance / paid", align: "right", exportValue: (p) => p.paid, cell: (p) => formatBDT(p.paid) },
+    { key: "due", header: "Due", align: "right", exportValue: (p) => p.due, cell: (p) => <span className={toScaled(p.due) > 0n && p.status !== "cancelled" ? "font-semibold text-destructive" : ""}>{formatBDT(p.due)}</span> },
     { key: "recv", header: "Received value", align: "right", exportValue: (p) => p.received_value, cell: (p) => formatBDT(p.received_value) },
     { key: "status", header: "Status", exportValue: (p) => PURCHASE_STATUS[p.status], cell: (p) => <PurchaseStatusPill status={p.status} /> },
     { key: "actions", header: "", align: "right", cell: (p) => p.status === "draft" || p.status === "cancelled" ? <DeleteButton label={`Delete ${p.po_no}`} message={`Delete ${p.po_no}? This cannot be undone.`} onDelete={() => adminApi.deletePurchase(p.id)} done={invalidate} /> : null },

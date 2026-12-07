@@ -231,6 +231,11 @@ $sd = D($staff->call('GET', '/dashboard/summary')); eq('staff stock_value null',
 eq('sales-by-day 7 rows', count(D($staff->call('GET', '/dashboard/sales-by-day?days=7'))), 7);
 eq('staff cannot read profit', $staff->call('GET', '/reports/profit')['code'], 403);
 $pr = D($mgr->call('GET', '/reports/profit')); t('profit report shape', isset($pr['sales'], $pr['cost'], $pr['profit']), json_encode($pr));
+$ra = $mgr->call('POST', '/purchases', ['supplier_id' => $sid, 'status' => 'ordered', 'advance' => '50', 'items' => [['variant_id' => $v2, 'qty_ordered' => 100, 'rate' => 2]]]);
+eq('PO with advance created', $ra['code'], 201); eq('advance paid', D($ra)['paid'], '50.00'); eq('advance due', D($ra)['due'], '150.00');
+eq('advance payment linked', count(D($mgr->call('GET', '/purchases/' . D($ra)['id']))['payments']), 1);
+eq('advance above total blocked', E($mgr->call('POST', '/purchases', ['supplier_id' => $sid, 'advance' => '999', 'items' => [['variant_id' => $v2, 'qty_ordered' => 1, 'rate' => 2]]])), 'VALIDATION');
+eq('has_due lists PO with due', count(array_filter(D($mgr->call('GET', '/purchases?has_due=1')), fn($x) => $x['id'] === D($ra)['id'])), 1);
 foreach (['/reports/stock', '/reports/low-stock', '/reports/movements', '/reports/sales?group=customer', '/reports/sales?group=product', '/reports/sales?group=day', '/reports/purchases?group=supplier', '/reports/purchases?group=product', '/reports/purchases?group=day', '/reports/dues', '/reports/payables', '/stock/value', '/purchases/reorder-suggestions', '/customers/dues', '/payments', '/invoices', '/orders', '/purchases', '/suppliers', '/customers', '/enquiries', '/clients', '/certifications', '/settings', '/users', '/activity-log', '/settings/numbering', '/units', '/search?q=Alpha'] as $u)
     eq("GET $u 200", $mgr->call('GET', $u)['code'] === 200 || $admin->call('GET', $u)['code'] === 200, true);
 $dues = D($staff->call('GET', '/reports/dues')); t('dues buckets', isset($dues[0]['90+']));

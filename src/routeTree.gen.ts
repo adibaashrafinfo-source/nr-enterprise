@@ -21,6 +21,7 @@ import { Route as SiteSustainabilityRouteImport } from './routes/_site.sustainab
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminDuesRouteImport } from './routes/admin.dues'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
@@ -118,6 +119,11 @@ const AdminContentRoute = AdminContentRouteImport.update({
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDuesRoute = AdminDuesRouteImport.update({
+  id: '/dues',
+  path: '/dues',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/sustainability': typeof SiteSustainabilityRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRouteWithChildren
+  '/admin/dues': typeof AdminDuesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/invoices': typeof AdminInvoicesRouteWithChildren
   '/admin/orders': typeof AdminOrdersRouteWithChildren
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/styleguide': typeof SiteStyleguideRoute
   '/sustainability': typeof SiteSustainabilityRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/dues': typeof AdminDuesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -429,6 +437,7 @@ export interface FileRoutesById {
   '/_site/sustainability': typeof SiteSustainabilityRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/customers': typeof AdminCustomersRouteWithChildren
+  '/admin/dues': typeof AdminDuesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/invoices': typeof AdminInvoicesRouteWithChildren
   '/admin/orders': typeof AdminOrdersRouteWithChildren
@@ -484,6 +493,7 @@ export interface FileRouteTypes {
     | '/sustainability'
     | '/admin/content'
     | '/admin/customers'
+    | '/admin/dues'
     | '/admin/enquiries'
     | '/admin/invoices'
     | '/admin/orders'
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/styleguide'
     | '/sustainability'
     | '/admin/content'
+    | '/admin/dues'
     | '/admin/enquiries'
     | '/admin/reports'
     | '/admin/settings'
@@ -580,6 +591,7 @@ export interface FileRouteTypes {
     | '/_site/sustainability'
     | '/admin/content'
     | '/admin/customers'
+    | '/admin/dues'
     | '/admin/enquiries'
     | '/admin/invoices'
     | '/admin/orders'
@@ -716,6 +728,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/dues': {
+      id: '/admin/dues'
+      path: '/dues'
+      fullPath: '/admin/dues'
+      preLoaderRoute: typeof AdminDuesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/enquiries': {
@@ -1142,6 +1161,7 @@ const AdminSuppliersRouteWithChildren = AdminSuppliersRoute._addFileChildren(
 interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminCustomersRoute: typeof AdminCustomersRouteWithChildren
+  AdminDuesRoute: typeof AdminDuesRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
   AdminInvoicesRoute: typeof AdminInvoicesRouteWithChildren
   AdminOrdersRoute: typeof AdminOrdersRouteWithChildren
@@ -1157,6 +1177,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminCustomersRoute: AdminCustomersRouteWithChildren,
+  AdminDuesRoute: AdminDuesRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
   AdminInvoicesRoute: AdminInvoicesRouteWithChildren,
   AdminOrdersRoute: AdminOrdersRouteWithChildren,

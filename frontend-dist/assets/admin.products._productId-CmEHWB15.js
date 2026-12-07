@@ -1,0 +1,1 @@
+import{o as e}from"./useSelector-gdH3LfYg.js";import{c as t}from"./index-CHRpUdMt.js";import{t as n}from"./ProductEditor-zcfG4869.js";var r=e();function i(){let{productId:e}=t.useParams();return(0,r.jsx)(n,{productId:Number(e)},e)}export{i as component};

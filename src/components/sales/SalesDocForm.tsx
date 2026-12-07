@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, apiFieldErrors, useCatalogueAccess } from "@/components/catalogue/shared";
-import { addMoney, formatBDT, previewLineAmount, subMoney, toScaled } from "@/lib/money";
+import { addMoney, addQty, formatBDT, formatQty, previewLineAmount, subMoney, toScaled } from "@/lib/money";
 import { customersQuery } from "@/lib/queries";
 import type { SalesLine } from "@/lib/types";
 import { LinesEditor, emptyLine } from "./LinesEditor";
@@ -58,6 +58,7 @@ export function SalesDocForm({ kind, initial, taxRate = "0", submitLabel, onSubm
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Field id="doc-notes" label="Notes"><Textarea {...text("notes")} rows={3} /></Field>
         <div className="space-y-2 rounded-2xl border bg-card p-5 text-sm">
+          <div className="flex justify-between"><span className="text-muted-foreground">Total quantity</span><b className="tabular-nums" data-testid="doc-total-qty">{formatQty(addQty(...lines.map((l) => (/^\d+(\.\d{1,3})?$/.test(l.quantity) ? l.quantity : "0"))))}</b></div>
           <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatBDT(subtotal, { decimals: true })}</span></div>
           <div className="flex items-center justify-between gap-3"><label htmlFor="doc-discount" className="text-muted-foreground">Discount (৳)</label><Input id="doc-discount" inputMode="decimal" className="h-8 w-28 text-right" value={v.discount} onChange={(e) => setV((x) => ({ ...x, discount: e.target.value }))} /></div>
           {errors["discount"] && <p className="text-right text-xs text-destructive">{errors["discount"]}</p>}

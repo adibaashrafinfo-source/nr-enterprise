@@ -161,7 +161,8 @@
 
 @media print {
   @page { size: A4; margin: 0; }
-  .print-sheet { max-width: none; padding: 12mm; }
+  .print-sheet { width: 210mm !important; max-width: none; min-height: 297mm; margin: 0 !important; }
+  .print-sheet, .print-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* Scroll reveal */

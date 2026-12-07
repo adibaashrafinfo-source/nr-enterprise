@@ -20,6 +20,7 @@ Router::add('GET', '/purchases', 'M', function (Request $r) {
     if (in_array($s = (string)$r->q('status', ''), ['draft', 'ordered', 'partial', 'received', 'cancelled'], true)) { $w[] = 'po.status=?'; $p[] = $s; }
     if ($c = (int)$r->q('supplier_id', 0)) { $w[] = 'po.supplier_id=?'; $p[] = $c; }
     dateRange($r, 'po.order_date', $w, $p);
+    if ((string)$r->q('has_due', '') === '1') $w[] = "po.status <> 'cancelled' AND po.status <> 'draft' AND po.total > (SELECT COALESCE(SUM(amount),0) FROM supplier_payments WHERE po_id=po.id)";
     $where = implode(' AND ', $w);
     if ($q = trim((string)$r->q('q', ''))) { $w[] = '(po.po_no LIKE ? OR s.name LIKE ? OR po.bill_no LIKE ?)'; $p = array_merge($p, [like($q), like($q), like($q)]); $where = implode(' AND ', $w); }
     $total = (int)Db::val("SELECT COUNT(*) FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id WHERE $where", $p);

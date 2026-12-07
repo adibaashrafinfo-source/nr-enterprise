@@ -55,15 +55,15 @@ function PurchasePage() {
           {nothingReceived && po.status !== "cancelled" && <Button variant="ghost" onClick={() => void setStatus("cancelled")}>Cancel PO</Button>}
         </>} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        {[["PO total", formatBDT(po.total)], ["Received value", formatBDT(po.received_value)], ["Supplier payable", formatBDT(po.supplier.payable_balance)]].map(([l, v]) => (
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[["PO total", formatBDT(po.total)], ["Paid (advance + payments)", formatBDT(po.paid)], ["Due on this PO", formatBDT(po.due)], ["Received value", formatBDT(po.received_value)]].map(([l, v]) => (
           <div key={l} className="rounded-2xl border bg-card p-4"><p className="text-sm text-muted-foreground">{l}</p><p className="mt-1 text-xl font-bold tabular-nums">{v}</p></div>
         ))}
       </div>
 
       {editable ? (
-        <PurchaseForm key={`${po.id}-${po.total}-${po.status}`} submitLabels={{ ordered: "Save changes" }}
-          initial={{ supplier_id: po.supplier_id, order_date: po.order_date, expected_date: po.expected_date ?? "", bill_no: po.bill_no ?? "", notes: po.notes ?? "",
+        <PurchaseForm key={`${po.id}-${po.total}-${po.status}`} showAdvance={false} submitLabels={{ ordered: "Save changes" }}
+          initial={{ supplier_id: po.supplier_id, order_date: po.order_date, expected_date: po.expected_date ?? "", bill_no: po.bill_no ?? "", notes: po.notes ?? "", advance: "",
             lines: po.items.map((i) => ({ variant_id: i.variant_id, display_name: i.display_name, sku: i.sku, unit_code: i.unit_code, qty_ordered: String(Number(i.qty_ordered)), rate: i.rate, last_rate: null })) }}
           onSubmit={async (v) => { await adminApi.updatePurchase(po.id, toPurchaseInput(v)); toast.success("Purchase order saved."); await invalidate(); }} />
       ) : null}
