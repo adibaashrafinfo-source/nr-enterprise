@@ -288,7 +288,7 @@ export function salesRequest(method: string, path: string, query: Query, body: u
     if (!ch) throw new ApiError(404, "not_found", "Challan not found.");
     const inv = findInvoice(ch.invoice_id); const d = detail(inv);
     return { data: { ...ch, invoice_no: inv.invoice_no, invoice_date: inv.invoice_date, buyer_ref: inv.buyer_ref ?? null, po_no: inv.po_no ?? null, style_no: inv.style_no ?? null, customer: d.customer, company,
-      items: (inv.items ?? []).map(({ description, unit_code, quantity }) => ({ description, unit_code, quantity })) } };
+      items: (inv.items ?? []).map(({ description, unit_code, quantity, sku }) => ({ description, unit_code, quantity, sku: sku ?? null })) } };
   }
   throw new ApiError(404, "not_found", `No mock for ${route}`);
 }

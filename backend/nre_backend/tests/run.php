@@ -189,6 +189,8 @@ eq('delete confirmed invoice blocked', E($mgr->call('DELETE', "/invoices/$iid"))
 // challan has no prices
 $r = $staff->call('POST', "/invoices/$iid/challans", ['vehicle_no' => 'DHK-1', 'driver_name' => 'Karim']); eq('challan created', $r['code'], 201); $ch = D($r)['id'];
 $r = $staff->call('GET', "/challans/$ch"); t('challan has no prices', !preg_match('/"rate"|"amount"|"total"/', $r['raw']), $r['raw']);
+$invItems = D($staff->call('GET', "/invoices/$iid"))['items']; $chItems = D($r)['items'];
+t('challan items match invoice items (name and sku)', count($chItems) === count($invItems) && $chItems[0]['description'] === $invItems[0]['description'] && $chItems[0]['sku'] === $invItems[0]['sku'], json_encode([$chItems[0], $invItems[0]]));
 // ledger
 $led = D($staff->call('GET', "/customers/$c1/ledger")); t('ledger rows', count($led) >= 3, json_encode($led));
 eq('ledger closing = due balance', end($led)['running_balance'], D($staff->call('GET', "/customers/$c1"))['due_balance'] ?? 'x');

@@ -97,8 +97,8 @@ Router::add('GET', '/challans/{id}', 'S', function (Request $r) {
     $o = Shape::challan($c) + ['invoice_no' => $c['invoice_no'], 'invoice_date' => $c['invoice_date'], 'buyer_ref' => $c['buyer_ref'], 'po_no' => $c['po_no'], 'style_no' => $c['style_no']];
     $o['customer'] = Shape::customerById((int)$c['customer_id']);
     $o['company'] = Shape::company();
-    $o['items'] = array_map(fn($x) => ['description' => $x['description'], 'unit_code' => Shape::nz($x['unit_code']), 'quantity' => Shape::dec($x['quantity'], 3)],
-        Db::all('SELECT description, unit_code, quantity FROM invoice_items WHERE invoice_id=? ORDER BY sort_order, id', [$c['invoice_id']]));
+    $o['items'] = array_map(fn($x) => ['description' => $x['description'], 'unit_code' => Shape::nz($x['unit_code']), 'quantity' => Shape::dec($x['quantity'], 3), 'sku' => Shape::nz($x['sku'])],
+        Db::all('SELECT description, unit_code, quantity, (SELECT v.sku FROM product_variants v WHERE v.id=invoice_items.variant_id) AS sku FROM invoice_items WHERE invoice_id=? ORDER BY sort_order, id', [$c['invoice_id']]));
     Response::ok($o);
 });
 

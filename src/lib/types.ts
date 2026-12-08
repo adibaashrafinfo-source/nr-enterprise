@@ -82,7 +82,7 @@ export interface LedgerRow { date: string; type: "opening" | "invoice" | "paymen
 export interface CustomerDue { invoice_id: number; invoice_no: string; customer_id: number; customer_name: string; invoice_date: string; due_date: string; balance: Decimal; days_overdue: number }
 export interface PartyImportResult { created: number; errors: { row: number; message: string }[] }
 export interface Variant { id: number; product_id: number; sku: string; name: string; color: string | null; size: string | null; material: string | null; pack_size: Decimal | null; selling_price: Decimal; reorder_level: Decimal; stock_qty: Decimal; is_active: boolean; purchase_price?: Decimal }
-export interface SalesLine { id?: number; variant_id: number | null; description: string; unit_code: string; quantity: Decimal; rate: Decimal; discount_percent: Decimal; amount?: Decimal; returned_qty?: Decimal }
+export interface SalesLine { id?: number; variant_id: number | null; description: string; unit_code: string; quantity: Decimal; rate: Decimal; discount_percent: Decimal; amount?: Decimal; returned_qty?: Decimal; /** Variant SKU, shown in brackets on printed documents. */ sku?: string | null }
 export type OrderStatus = "quotation" | "confirmed" | "delivered" | "invoiced" | "cancelled";
 export interface SalesOrderInput { customer_id: number; order_date: string; delivery_date: string | null; buyer_ref: string | null; po_no: string | null; style_no: string | null; discount: Decimal; notes: string | null; items: SalesLine[] }
 export interface SalesOrder extends SalesOrderInput { id: number; order_no: string; customer_name: string; status: OrderStatus; subtotal: Decimal; total: Decimal; invoice_id: number | null }

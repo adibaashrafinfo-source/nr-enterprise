@@ -74,6 +74,9 @@ function useDoc(kind: Kind, id: number) {
   });
 }
 
+/** One item label for every printed document: "Name (SKU)". Invoice, quotation and challan all use this, so they match. */
+const itemLabel = (l: { description: string; sku?: string | null }) => (l.sku && !l.description.includes(l.sku) ? `${l.description} (${l.sku})` : l.description);
+
 const GREEN = "#2f5a1d"; const GOLD = "#f5c518"; const INK = "#1d1b1a"; const MUTED = "#6b6761"; const SOFT = "#f7f5ee";
 
 async function savePdf(el: HTMLElement, name: string) {
@@ -168,7 +171,7 @@ function PrintPage() {
                 <tbody>{d.lines.map((l, i) => (
                   <tr key={i} style={{ background: i % 2 ? SOFT : "#fff", borderBottom: "1px solid #ece8dc" }}>
                     <td style={{ padding: "6px 8px" }}>{i + 1}</td>
-                    <td style={{ padding: "6px 8px" }} lang="bn">{l.description}{l.discount_percent && Number(l.discount_percent) > 0 ? ` (−${Number(l.discount_percent)}%)` : ""}</td>
+                    <td style={{ padding: "6px 8px" }} lang="bn">{itemLabel(l)}{l.discount_percent && Number(l.discount_percent) > 0 ? ` (−${Number(l.discount_percent)}%)` : ""}</td>
                     <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.quantity)}</td><td style={{ padding: "6px 8px" }}>{l.unit_code}</td>
                     {d.priced && <><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatBDT(l.rate, { decimals: true }).replace("৳ ", "")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatBDT(l.amount, { decimals: true }).replace("৳ ", "")}</td></>}
                   </tr>))}</tbody>

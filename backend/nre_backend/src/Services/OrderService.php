@@ -93,7 +93,7 @@ final class OrderService
     {
         $o = needRow(Db::one(self::SELECT . ' WHERE o.id=?', [$id]), 'Order');
         $out = self::row($o);
-        $out['items'] = array_map([Shape::class, 'line'], Db::all('SELECT it.* FROM sales_order_items it WHERE it.order_id=? ORDER BY it.sort_order, it.id', [$id]));
+        $out['items'] = array_map([Shape::class, 'line'], Db::all('SELECT it.*, (SELECT v.sku FROM product_variants v WHERE v.id=it.variant_id) AS sku FROM sales_order_items it WHERE it.order_id=? ORDER BY it.sort_order, it.id', [$id]));
         $out['company'] = Shape::company();
         return $out;
     }

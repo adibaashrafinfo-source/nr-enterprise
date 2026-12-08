@@ -113,7 +113,7 @@ final class Shape
     public static function line(array $it): array
     {
         $o = ['id' => (int)$it['id'], 'variant_id' => $it['variant_id'] !== null ? (int)$it['variant_id'] : null, 'description' => $it['description'], 'unit_code' => self::nz($it['unit_code']),
-            'quantity' => self::dec($it['quantity'], 3), 'rate' => self::dec($it['rate']), 'discount_percent' => self::dec($it['discount_percent']), 'amount' => self::dec($it['amount'])];
+            'quantity' => self::dec($it['quantity'], 3), 'rate' => self::dec($it['rate']), 'discount_percent' => self::dec($it['discount_percent']), 'amount' => self::dec($it['amount']), 'sku' => self::nz($it['sku'] ?? null)];
         if (array_key_exists('returned_qty', $it)) $o['returned_qty'] = self::dec($it['returned_qty'], 3);
         return $o;
     }
