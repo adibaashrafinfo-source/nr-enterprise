@@ -1,6 +1,6 @@
 // Mock Sales group (docs/NRE_BACKEND_API.md 4.3-4.8): totals, draft-only edits, stock check on confirm, payment status sync.
 import { ApiError } from "@/lib/api-error";
-import { addMoney, addQty, formatQty, previewLineAmount, subMoney, toScaled } from "@/lib/money";
+import { addMoney, addQty, formatQty, fromScaled, previewLineAmount, subMoney, toScaled } from "@/lib/money";
 import type { Challan, ChallanInput, CompanyBlock, Invoice, InvoiceDetail, InvoiceInput, OrderStatus, Payment, PaymentInput, PaymentMethod, SalesLine, SalesOrder, SalesOrderInput, User, VariantPick } from "@/lib/types";
 import { customerPayments, setOrderCounter } from "./parties";
 import * as db from "./seed";
@@ -76,9 +76,12 @@ function sync(inv: Invoice) {
   if (inv.status === "due" || inv.status === "partial" || inv.status === "paid")
     inv.status = toScaled(inv.paid) >= toScaled(inv.total) && toScaled(inv.total) > 0n ? "paid" : toScaled(inv.paid) > 0n ? "partial" : "due";
 }
+/** Per-challan quantities, same idea as the delivery_challan_items table. */
+const challanLines: { challan_id: number; invoice_item_id: number; quantity: string }[] = [];
+const sentOn = (itemId: number | undefined, upToChallan = Infinity) => challanLines.filter((x) => x.invoice_item_id === itemId && x.challan_id <= upToChallan).reduce((a, x) => a + toScaled(x.quantity), 0n);
 function detail(inv: Invoice): InvoiceDetail {
   const c = db.customers.find((x) => x.id === inv.customer_id)!;
-  return { ...inv, items: inv.items ?? [], payments: customerPayments.filter((p) => p.invoice_id === inv.id), challans: challans.filter((x) => x.invoice_id === inv.id),
+  return { ...inv, items: (inv.items ?? []).map((l) => ({ ...l, delivered_qty: fromScaled(sentOn(l.id), 3) })), payments: customerPayments.filter((p) => p.invoice_id === inv.id), challans: challans.filter((x) => x.invoice_id === inv.id).map((x) => ({ ...x, qty: fromScaled(challanLines.filter((y) => y.challan_id === x.id).reduce((a, y) => a + toScaled(y.quantity), 0n), 3) })),
     customer: { ...c, total_sales: "0.00", due_balance: "0.00", invoice_count: 0, order_count: 0 }, company };
 }
 function addPayment(inv: Invoice, b: Partial<PaymentInput> & { method?: PaymentMethod }, allowCreditNote = false): Payment {
@@ -237,8 +240,23 @@ export function salesRequest(method: string, path: string, query: Query, body: u
     }
     if (m[2] === "/challans" && method === "POST") {
       if (inv.status === "draft" || inv.status === "cancelled") throw new ApiError(409, "conflict", "Confirm the invoice before making a delivery challan.");
+      const left = (inv.items ?? []).filter((l) => l.id).map((l) => ({ l, left: toScaled(l.quantity) - sentOn(l.id) }));
+      if (!left.some((x) => x.left > 0n)) throw new ApiError(409, "conflict", "Every item on this invoice has already been delivered.");
+      const given = b["items"] as { invoice_item_id: number; quantity: string }[] | undefined;
+      const picked: { invoice_item_id: number; quantity: string }[] = [];
+      if (!given) left.forEach((x) => { if (x.left > 0n) picked.push({ invoice_item_id: x.l.id as number, quantity: fromScaled(x.left, 3) }); });
+      else {
+        for (const g of given) {
+          const row = left.find((x) => x.l.id === Number(g.invoice_item_id));
+          if (!row) throw new ApiError(422, "validation", "Unknown invoice item.");
+          if (toScaled(g.quantity) > row.left) throw new ApiError(422, "over_delivery", `Delivery quantity is more than the pending quantity (${fromScaled(row.left, 3)}).`);
+          if (toScaled(g.quantity) > 0n) picked.push({ invoice_item_id: row.l.id as number, quantity: String(g.quantity) });
+        }
+        if (!picked.length) throw new ApiError(422, "validation", "Enter the delivery quantity for at least one item.");
+      }
       const ch: Challan = { id: challans.length + 1, challan_no: nextNo("CH", challans.map((x) => x.challan_no)), challan_date: str(b["challan_date"]) ?? today(), invoice_id: inv.id,
         vehicle_no: str(b["vehicle_no"]), driver_name: str(b["driver_name"]), received_by: str(b["received_by"]), note: str(b["note"]) };
+      picked.forEach((x) => challanLines.push({ challan_id: ch.id, ...x }));
       challans.push(ch);
       return { data: ch };
     }
@@ -288,7 +306,10 @@ export function salesRequest(method: string, path: string, query: Query, body: u
     if (!ch) throw new ApiError(404, "not_found", "Challan not found.");
     const inv = findInvoice(ch.invoice_id); const d = detail(inv);
     return { data: { ...ch, invoice_no: inv.invoice_no, invoice_date: inv.invoice_date, buyer_ref: inv.buyer_ref ?? null, po_no: inv.po_no ?? null, style_no: inv.style_no ?? null, customer: d.customer, company,
-      items: (inv.items ?? []).map(({ description, unit_code, quantity, sku }) => ({ description, unit_code, quantity, sku: sku ?? null })) } };
+      items: challanLines.some((x) => x.challan_id === ch.id)
+        ? challanLines.filter((x) => x.challan_id === ch.id).map((x) => { const l = (inv.items ?? []).find((i) => i.id === x.invoice_item_id)!; const upto = sentOn(l.id, ch.id);
+            return { description: l.description, unit_code: l.unit_code, quantity: x.quantity, sku: l.sku ?? null, ordered_qty: l.quantity, delivered_to_date: fromScaled(upto, 3), balance_qty: fromScaled(toScaled(l.quantity) > upto ? toScaled(l.quantity) - upto : 0n, 3) }; })
+        : (inv.items ?? []).map(({ description, unit_code, quantity, sku }) => ({ description, unit_code, quantity, sku: sku ?? null })) } };
   }
   throw new ApiError(404, "not_found", `No mock for ${route}`);
 }

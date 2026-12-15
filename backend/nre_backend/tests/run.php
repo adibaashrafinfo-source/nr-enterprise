@@ -191,6 +191,21 @@ $r = $staff->call('POST', "/invoices/$iid/challans", ['vehicle_no' => 'DHK-1', '
 $r = $staff->call('GET', "/challans/$ch"); t('challan has no prices', !preg_match('/"rate"|"amount"|"total"/', $r['raw']), $r['raw']);
 $invItems = D($staff->call('GET', "/invoices/$iid"))['items']; $chItems = D($r)['items'];
 t('challan items match invoice items (name and sku)', count($chItems) === count($invItems) && $chItems[0]['description'] === $invItems[0]['description'] && $chItems[0]['sku'] === $invItems[0]['sku'], json_encode([$chItems[0], $invItems[0]]));
+// partial deliveries: 4 pcs invoiced, sent as 1 + 2 + the rest
+$i4 = D($staff->call('POST', '/invoices', ['customer_id' => $c1, 'items' => [['variant_id' => $vid, 'quantity' => 4, 'rate' => 5]]]))['id'];
+eq('challan on draft invoice blocked', E($staff->call('POST', "/invoices/$i4/challans", [])), 'NOT_CONFIRMED');
+$staff->call('POST', "/invoices/$i4/confirm");
+$li = D($staff->call('GET', "/invoices/$i4"))['items'][0]; eq('nothing delivered yet', $li['delivered_qty'], '0.000');
+eq('over-delivery blocked', E($staff->call('POST', "/invoices/$i4/challans", ['items' => [['invoice_item_id' => $li['id'], 'quantity' => 5]]])), 'OVER_DELIVERY');
+eq('empty challan blocked', $staff->call('POST', "/invoices/$i4/challans", ['items' => [['invoice_item_id' => $li['id'], 'quantity' => 0]]])['code'], 422);
+$c1r = $staff->call('POST', "/invoices/$i4/challans", ['items' => [['invoice_item_id' => $li['id'], 'quantity' => 1]]]); eq('1st partial challan', $c1r['code'], 201);
+$c2r = $staff->call('POST', "/invoices/$i4/challans", ['items' => [['invoice_item_id' => $li['id'], 'quantity' => 2]]]); eq('2nd partial challan', $c2r['code'], 201);
+eq('over-delivery after partials blocked', E($staff->call('POST', "/invoices/$i4/challans", ['items' => [['invoice_item_id' => $li['id'], 'quantity' => 2]]])), 'OVER_DELIVERY');
+$pi = D($staff->call('GET', "/invoices/$i4")); eq('delivered 3 of 4', $pi['items'][0]['delivered_qty'], '3.000'); eq('challan list shows qty', $pi['challans'][1]['qty'], '2.000');
+$g2 = D($staff->call('GET', '/challans/' . D($c2r)['id']))['items'][0]; t('challan shows this qty, ordered, delivered to date, balance', $g2['quantity'] === '2.000' && $g2['ordered_qty'] === '4.000' && $g2['delivered_to_date'] === '3.000' && $g2['balance_qty'] === '1.000', json_encode($g2));
+$c3r = $staff->call('POST', "/invoices/$i4/challans", []); eq('no list = deliver the rest', $c3r['code'], 201);
+eq('rest challan has 1', D($staff->call('GET', '/challans/' . D($c3r)['id']))['items'][0]['quantity'], '1.000');
+eq('fully delivered blocks another', E($staff->call('POST', "/invoices/$i4/challans", [])), 'FULLY_DELIVERED');
 // ledger
 $led = D($staff->call('GET', "/customers/$c1/ledger")); t('ledger rows', count($led) >= 3, json_encode($led));
 eq('ledger closing = due balance', end($led)['running_balance'], D($staff->call('GET', "/customers/$c1"))['due_balance'] ?? 'x');

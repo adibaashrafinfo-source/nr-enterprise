@@ -189,12 +189,14 @@ final class InvoiceService
 
     public static function get(int $id): array
     {
+        challanEnsure();
         $inv = needRow(Db::one('SELECT i.*, c.name AS customer_name FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.id=?', [$id]), 'Invoice');
         $out = Shape::invoiceRow($inv);
-        $out['items'] = array_map([Shape::class, 'line'], Db::all("SELECT it.*, COALESCE((SELECT SUM(m.quantity) FROM stock_movements m WHERE m.movement_type='sale_return_in' AND m.reference_type='invoice_return' AND m.reference_id=it.id),0) AS returned_qty, (SELECT v.sku FROM product_variants v WHERE v.id=it.variant_id) AS sku
+        $out['items'] = array_map([Shape::class, 'line'], Db::all("SELECT it.*, COALESCE((SELECT SUM(m.quantity) FROM stock_movements m WHERE m.movement_type='sale_return_in' AND m.reference_type='invoice_return' AND m.reference_id=it.id),0) AS returned_qty, (SELECT v.sku FROM product_variants v WHERE v.id=it.variant_id) AS sku,
+            (SELECT COALESCE(SUM(d.quantity),0) FROM delivery_challan_items d WHERE d.invoice_item_id=it.id) AS delivered_qty
             FROM invoice_items it WHERE it.invoice_id=? ORDER BY it.sort_order, it.id", [$id]));
         $out['payments'] = array_map([Shape::class, 'payment'], Db::all(Shape::PAYMENT_SELECT . ' WHERE p.invoice_id=? ORDER BY p.payment_date, p.id', [$id]));
-        $out['challans'] = array_map([Shape::class, 'challan'], Db::all('SELECT * FROM delivery_challans WHERE invoice_id=? ORDER BY id', [$id]));
+        $out['challans'] = array_map([Shape::class, 'challan'], Db::all('SELECT ch.*, (SELECT COALESCE(SUM(d.quantity),0) FROM delivery_challan_items d WHERE d.challan_id=ch.id) AS qty FROM delivery_challans ch WHERE ch.invoice_id=? ORDER BY ch.id', [$id]));
         $out['customer'] = Shape::customerById((int)$inv['customer_id']);
         $out['company'] = Shape::company();
         return $out;

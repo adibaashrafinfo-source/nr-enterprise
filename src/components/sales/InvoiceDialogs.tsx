@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormDialog } from "@/components/nre/FormDialog";
 import { Field, apiFieldErrors } from "@/components/catalogue/shared";
 import { adminApi } from "@/lib/api";
-import { formatBDT, formatQty, subMoney } from "@/lib/money";
+import { formatBDT, formatQty, fromScaled, subMoney, toScaled } from "@/lib/money";
 import type { InvoiceDetail, Payment, PaymentMethod, SalesLine } from "@/lib/types";
 import { today } from "./SalesDocForm";
 
@@ -95,18 +95,46 @@ export function ChallanDialog({ open, onOpenChange, invoice, onDone }: { open: b
   const [f, setF] = useState({ challan_date: today(), vehicle_no: "", driver_name: "", received_by: "", note: "" });
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => { if (open) setF({ challan_date: today(), vehicle_no: "", driver_name: "", received_by: "", note: "" }); }, [open]);
+  // Pieces still to deliver on each line = invoiced - already on earlier challans.
+  const pendingOf = (l: SalesLine) => { const d = toScaled(l.quantity) - toScaled(l.delivered_qty ?? "0"); return d > 0n ? d : 0n; };
+  const [qty, setQty] = useState<Record<number, string>>({});
+  useEffect(() => {
+    if (!open) return;
+    setF({ challan_date: today(), vehicle_no: "", driver_name: "", received_by: "", note: "" });
+    setQty(Object.fromEntries(invoice.items.filter((l) => l.id).map((l) => [l.id as number, pendingOf(l) > 0n ? fromScaled(pendingOf(l), 3).replace(/\.?0+$/, "") : "0"])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const submit = async () => {
+    const items: { invoice_item_id: number; quantity: string }[] = [];
+    for (const l of invoice.items) {
+      if (!l.id) continue;
+      const raw = (qty[l.id] ?? "").trim() || "0";
+      if (!/^\d+(\.\d{1,3})?$/.test(raw)) { toast.error(`Enter a valid quantity for ${l.description}.`); return; }
+      if (toScaled(raw) > pendingOf(l)) { toast.error(`${l.description}: only ${formatQty(fromScaled(pendingOf(l), 3))} pending.`); return; }
+      if (toScaled(raw) > 0n) items.push({ invoice_item_id: l.id, quantity: raw });
+    }
+    if (!items.length) { toast.error("Enter the delivery quantity for at least one item."); return; }
     setSaving(true);
     try {
       const n = (s: string) => s.trim() || null;
-      const ch = await adminApi.createChallan(invoice.id, { challan_date: f.challan_date, vehicle_no: n(f.vehicle_no), driver_name: n(f.driver_name), received_by: n(f.received_by), note: n(f.note) });
+      const ch = await adminApi.createChallan(invoice.id, { challan_date: f.challan_date, vehicle_no: n(f.vehicle_no), driver_name: n(f.driver_name), received_by: n(f.received_by), note: n(f.note), items });
       toast.success(`Delivery challan ${ch.challan_no} created.`); onOpenChange(false); await onDone();
       void navigate({ to: "/admin/print/$kind/$id", params: { kind: "challan", id: String(ch.id) } });
     } catch (e) { apiFieldErrors(e); } finally { setSaving(false); }
   };
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={`Delivery challan — ${invoice.invoice_no}`} description="The printed challan lists the items without prices." onSubmit={() => void submit()} submitting={saving} submitLabel="Create challan">
+    <FormDialog open={open} onOpenChange={onOpenChange} title={`Delivery challan — ${invoice.invoice_no}`} description="Enter how many pieces go out on this challan. The rest stays pending for the next delivery." onSubmit={() => void submit()} submitting={saving} submitLabel="Create challan">
+      <div className="mb-4 overflow-x-auto rounded-xl border">
+        <table className="w-full min-w-[460px] text-sm">
+          <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">Item</th><th className="p-2 text-right">Ordered</th><th className="p-2 text-right">Delivered</th><th className="p-2 text-right">Pending</th><th className="p-2 text-right">Deliver now</th></tr></thead>
+          <tbody>{invoice.items.filter((l) => l.id).map((l) => (
+            <tr key={l.id} className="border-t">
+              <td className="p-2">{l.description}</td><td className="p-2 text-right tabular-nums">{formatQty(l.quantity)}</td><td className="p-2 text-right tabular-nums">{formatQty(l.delivered_qty ?? "0")}</td>
+              <td className="p-2 text-right font-semibold tabular-nums">{formatQty(fromScaled(pendingOf(l), 3))}</td>
+              <td className="p-2 text-right"><Input aria-label={`Deliver now: ${l.description}`} className="ml-auto h-8 w-28 text-right" inputMode="decimal" disabled={pendingOf(l) === 0n} value={qty[l.id as number] ?? ""} onChange={(e) => setQty({ ...qty, [l.id as number]: e.target.value })} /></td>
+            </tr>))}</tbody>
+        </table>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="ch-date" label="Date"><Input id="ch-date" type="date" value={f.challan_date} onChange={(e) => setF({ ...f, challan_date: e.target.value })} /></Field>
         <Field id="ch-vehicle" label="Vehicle no."><Input id="ch-vehicle" value={f.vehicle_no} onChange={(e) => setF({ ...f, vehicle_no: e.target.value })} /></Field>

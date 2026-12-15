@@ -19,6 +19,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- PART A
 TRUNCATE TABLE payments;
 TRUNCATE TABLE invoice_items;
+TRUNCATE TABLE delivery_challan_items;
 TRUNCATE TABLE delivery_challans;
 TRUNCATE TABLE invoices;
 TRUNCATE TABLE sales_order_items;

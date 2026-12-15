@@ -27,7 +27,7 @@ interface Doc {
   title: string; number: string; date: string; due?: string | null; terms?: string; company: CompanyBlock; customer: Party; partyLabel?: string;
   refs: { buyer_ref?: string | null; po_no?: string | null; style_no?: string | null };
   lines?: SalesLine[]; priced: boolean; totals?: { subtotal: string; discount: string; tax_rate?: string; tax_amount?: string; total: string; paid?: string; balance?: string };
-  extra?: [string, string][]; words?: string; signLeft: string; signRight: string; paidLabel?: string; balanceLabel?: string;
+  partial?: boolean; extra?: [string, string][]; words?: string; signLeft: string; signRight: string; paidLabel?: string; balanceLabel?: string;
 }
 
 function useDoc(kind: Kind, id: number) {
@@ -50,7 +50,7 @@ function useDoc(kind: Kind, id: number) {
       if (kind === "challan") {
         const ch = await adminApi.challan(id);
         return { title: "DELIVERY CHALLAN", number: ch.challan_no, date: ch.challan_date, company: ch.company, customer: ch.customer, refs: ch,
-          lines: ch.items.map((l) => ({ ...l, variant_id: null, rate: "0", discount_percent: "0" })), priced: false,
+          lines: ch.items.map((l) => ({ ...l, variant_id: null, rate: "0", discount_percent: "0" })), priced: false, partial: ch.items.some((l) => l.ordered_qty !== undefined),
           extra: [["Invoice", ch.invoice_no], ["Vehicle no.", ch.vehicle_no ?? "—"], ["Driver", ch.driver_name ?? "—"], ["Note", ch.note ?? "—"]], signLeft: `Received by${ch.received_by ? `: ${ch.received_by}` : ""}`, signRight: "Delivered by" };
       }
       if (kind === "purchase") {
@@ -166,17 +166,19 @@ function PrintPage() {
             {d.lines && (
               <table className="mt-5 w-full" style={{ borderCollapse: "collapse" }}>
                 <thead><tr style={{ background: GREEN, color: "#fff", textAlign: "left" }}>
-                  <th style={{ padding: "7px 8px", width: 28 }}>#</th><th style={{ padding: "7px 8px" }}>Item</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Qty</th><th style={{ padding: "7px 8px" }}>Unit</th>
+                  <th style={{ padding: "7px 8px", width: 28 }}>#</th><th style={{ padding: "7px 8px" }}>Item</th><th style={{ padding: "7px 8px", textAlign: "right" }}>{d.partial ? "This delivery" : "Qty"}</th><th style={{ padding: "7px 8px" }}>Unit</th>
+                  {d.partial && <><th style={{ padding: "7px 8px", textAlign: "right" }}>Ordered</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Delivered so far</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Pending</th></>}
                   {d.priced && <><th style={{ padding: "7px 8px", textAlign: "right" }}>Rate</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Amount</th></>}</tr></thead>
                 <tbody>{d.lines.map((l, i) => (
                   <tr key={i} style={{ background: i % 2 ? SOFT : "#fff", borderBottom: "1px solid #ece8dc" }}>
                     <td style={{ padding: "6px 8px" }}>{i + 1}</td>
                     <td style={{ padding: "6px 8px" }} lang="bn">{itemLabel(l)}{l.discount_percent && Number(l.discount_percent) > 0 ? ` (−${Number(l.discount_percent)}%)` : ""}</td>
                     <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.quantity)}</td><td style={{ padding: "6px 8px" }}>{l.unit_code}</td>
+                    {d.partial && <><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.ordered_qty ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.delivered_to_date ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatQty(l.balance_qty ?? "0")}</td></>}
                     {d.priced && <><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatBDT(l.rate, { decimals: true }).replace("৳ ", "")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatBDT(l.amount, { decimals: true }).replace("৳ ", "")}</td></>}
                   </tr>))}</tbody>
                 <tfoot><tr style={{ borderTop: `2px solid ${GREEN}`, fontWeight: 700 }}>
-                  <td colSpan={2} style={{ padding: "7px 8px", textAlign: "right" }}>Total Qty</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(totalQty ?? "0")}</td><td colSpan={d.priced ? 3 : 1} />
+                  <td colSpan={2} style={{ padding: "7px 8px", textAlign: "right" }}>Total Qty</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(totalQty ?? "0")}</td><td colSpan={d.priced ? 3 : d.partial ? 4 : 1} />
                 </tr></tfoot>
               </table>
             )}

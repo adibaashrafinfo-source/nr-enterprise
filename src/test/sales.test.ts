@@ -103,4 +103,24 @@ describe("sales rules", () => {
     expect(amountInWords("35000.00")).toBe("Taka Thirty Five Thousand Only");
     expect(amountInWords("12550075.50")).toBe("Taka One Crore Twenty Five Lakh Fifty Thousand Seventy Five and Fifty Paisa Only");
   });
+
+  it("partial deliveries: challans track delivered and pending, and cannot over-deliver", async () => {
+    await login("manager@nre.test");
+    const v = await stocked("50");
+    const a = await draft(v, "20");
+    await mockRequest("POST", `/invoices/${a.id}/confirm`);
+    const id = (await one<InvoiceDetail>(mockRequest("GET", `/invoices/${a.id}`))).items[0]!.id!;
+    const make = (quantity: string) => mockRequest("POST", `/invoices/${a.id}/challans`, {}, { items: [{ invoice_item_id: id, quantity }] });
+    await make("5");
+    await expect(make("16")).rejects.toBeInstanceOf(ApiError);
+    await make("10");
+    const mid = await one<InvoiceDetail>(mockRequest("GET", `/invoices/${a.id}`));
+    expect(mid.items[0]!.delivered_qty).toBe("15.000");
+    expect(mid.challans.map((c) => c.qty)).toEqual(["5.000", "10.000"]);
+    const printed = await one<{ items: { quantity: string; ordered_qty: string; delivered_to_date: string; balance_qty: string }[] }>(mockRequest("GET", `/challans/${mid.challans[1]!.id}`));
+    expect(printed.items[0]).toMatchObject({ quantity: "10", ordered_qty: "20.000", delivered_to_date: "15.000", balance_qty: "5.000" });
+    await mockRequest("POST", `/invoices/${a.id}/challans`, {}, {});   // no list = the rest
+    expect((await one<InvoiceDetail>(mockRequest("GET", `/invoices/${a.id}`))).items[0]!.delivered_qty).toBe("20.000");
+    await expect(mockRequest("POST", `/invoices/${a.id}/challans`, {}, {})).rejects.toBeInstanceOf(ApiError);
+  });
 });

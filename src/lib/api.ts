@@ -87,7 +87,7 @@ export interface ActivityQuery { table?: string; action?: string; user_id?: numb
 export type VoucherPrint = SupplierPayment & { supplier: Supplier; company: CompanyBlock };
 
 export interface SalesListQuery { q?: string; status?: string; customer_id?: number; from?: string; to?: string; page?: number; per_page?: number }
-export type ChallanPrint = Challan & { invoice_no: string; invoice_date: string; buyer_ref: string | null; po_no: string | null; style_no: string | null; customer: Customer; company: CompanyBlock; items: Pick<SalesLine, "description" | "unit_code" | "quantity">[] };
+export type ChallanPrint = Challan & { invoice_no: string; invoice_date: string; buyer_ref: string | null; po_no: string | null; style_no: string | null; customer: Customer; company: CompanyBlock; items: Pick<SalesLine, "description" | "unit_code" | "quantity" | "sku" | "ordered_qty" | "delivered_to_date" | "balance_qty">[] };
 
 export const publicApi = {
   settings: () => request<One<PublicSettings>>("GET", "/public/settings").then((r) => r.data),

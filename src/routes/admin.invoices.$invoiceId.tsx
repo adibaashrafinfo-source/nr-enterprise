@@ -13,7 +13,7 @@ import { CancelDialog, ChallanDialog, METHODS, PaymentDialog, ReturnDialog } fro
 import { SalesDocForm } from "@/components/sales/SalesDocForm";
 import { fromDoc, toInvoiceInput } from "@/components/sales/doc-convert";
 import { adminApi, ApiError } from "@/lib/api";
-import { formatBDT, formatQty, toScaled } from "@/lib/money";
+import { formatBDT, formatQty, fromScaled, toScaled } from "@/lib/money";
 import { invoiceQuery } from "@/lib/queries";
 import { noIndexPageHead } from "@/lib/seo";
 import type { SalesLine } from "@/lib/types";
@@ -81,11 +81,14 @@ function InvoicePage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border bg-card">
             <table className="w-full min-w-[680px] text-sm">
-              <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3">#</th><th className="p-3">Item</th><th className="p-3 text-right">Qty</th><th className="p-3">Unit</th><th className="p-3 text-right">Rate</th><th className="p-3 text-right">Disc %</th><th className="p-3 text-right">Amount</th><th className="p-3" /></tr></thead>
+              <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3">#</th><th className="p-3">Item</th><th className="p-3 text-right">Qty</th><th className="p-3 text-right">Delivered</th><th className="p-3 text-right">Pending</th><th className="p-3">Unit</th><th className="p-3 text-right">Rate</th><th className="p-3 text-right">Disc %</th><th className="p-3 text-right">Amount</th><th className="p-3" /></tr></thead>
               <tbody>{inv.items.map((l, i) => (
                 <tr key={l.id} className="border-t">
                   <td className="p-3">{i + 1}</td><td className="p-3">{l.description}{l.returned_qty && toScaled(l.returned_qty) > 0n && <span className="block text-xs text-muted-foreground">Returned: {formatQty(l.returned_qty)}</span>}</td>
-                  <td className="p-3 text-right tabular-nums">{formatQty(l.quantity)}</td><td className="p-3">{l.unit_code}</td><td className="p-3 text-right tabular-nums">{l.rate}</td><td className="p-3 text-right">{Number(l.discount_percent)}</td>
+                  <td className="p-3 text-right tabular-nums">{formatQty(l.quantity)}</td>
+                  <td className="p-3 text-right tabular-nums">{formatQty(l.delivered_qty ?? "0")}</td>
+                  <td className={`p-3 text-right font-semibold tabular-nums ${toScaled(l.quantity) > toScaled(l.delivered_qty ?? "0") ? "text-amber-600" : "text-emerald-600"}`}>{formatQty(fromScaled(toScaled(l.quantity) > toScaled(l.delivered_qty ?? "0") ? toScaled(l.quantity) - toScaled(l.delivered_qty ?? "0") : 0n, 3))}</td>
+                  <td className="p-3">{l.unit_code}</td><td className="p-3 text-right tabular-nums">{l.rate}</td><td className="p-3 text-right">{Number(l.discount_percent)}</td>
                   <td className="p-3 text-right tabular-nums">{formatBDT(l.amount, { decimals: true })}</td>
                   <td className="p-3 text-right">{canEdit && confirmed && toScaled(l.quantity) > toScaled(l.returned_qty ?? "0") && <Button size="sm" variant="ghost" onClick={() => setReturning(l)}><Undo2 className="size-4" /> Return</Button>}</td>
                 </tr>))}</tbody>
@@ -105,7 +108,9 @@ function InvoicePage() {
               </div>
               <div className="rounded-2xl border bg-card p-4">
                 <h2 className="mb-2 font-semibold">Delivery challans</h2>
-                {inv.challans.length ? <ul className="space-y-1 text-sm">{inv.challans.map((c) => <li key={c.id}><Link {...print("challan", c.id)} className="font-mono text-secondary hover:underline">{c.challan_no}</Link> · {c.challan_date}{c.vehicle_no ? ` · ${c.vehicle_no}` : ""}</li>)}</ul> : <p className="text-sm text-muted-foreground">No challans yet.</p>}
+                {(() => { const ord = inv.items.reduce((a, l) => a + toScaled(l.quantity), 0n); const del = inv.items.reduce((a, l) => a + toScaled(l.delivered_qty ?? "0"), 0n); const pend = ord > del ? ord - del : 0n;
+                  return <p className="mb-2 text-sm" data-testid="delivery-summary">Ordered <b>{formatQty(fromScaled(ord, 3))}</b> · Delivered <b className="text-emerald-600">{formatQty(fromScaled(del, 3))}</b> · Pending <b className={pend > 0n ? "text-amber-600" : "text-emerald-600"}>{formatQty(fromScaled(pend, 3))}</b>{pend === 0n && ord > 0n ? " — fully delivered" : ""}</p>; })()}
+                {inv.challans.length ? <ul className="space-y-1 text-sm">{inv.challans.map((c) => <li key={c.id}><Link {...print("challan", c.id)} className="font-mono text-secondary hover:underline">{c.challan_no}</Link> · {c.challan_date}{c.vehicle_no ? ` · ${c.vehicle_no}` : ""}{c.qty ? ` · ${formatQty(c.qty)} pcs` : ""}</li>)}</ul> : <p className="text-sm text-muted-foreground">No challans yet.</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline"><a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer"><MessageCircle className="size-4" /> Share on WhatsApp</a></Button>

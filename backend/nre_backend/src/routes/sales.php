@@ -84,11 +84,49 @@ Router::add('PUT', '/payments/{id}', 'M', function (Request $r) { $id = (int)$r-
 Router::add('DELETE', '/payments/{id}', 'M', function (Request $r) { PaymentService::delete((int)$r->params['id']); Response::ok(['ok' => true]); });
 
 // ---- challans
+/** Per-challan quantities (partial deliveries). Created on first use so an old database keeps working. */
+function challanEnsure(): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    if (Db::one("SHOW TABLES LIKE 'delivery_challan_items'")) return;   // normal case: no DDL, so no implicit commit inside a transaction
+    Db::exec("CREATE TABLE IF NOT EXISTS delivery_challan_items (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, challan_id BIGINT UNSIGNED NOT NULL, invoice_item_id BIGINT UNSIGNED NOT NULL, quantity DECIMAL(14,3) NOT NULL,
+        PRIMARY KEY (id), KEY idx_dci_challan (challan_id), KEY idx_dci_item (invoice_item_id),
+        CONSTRAINT fk_dci_challan FOREIGN KEY (challan_id) REFERENCES delivery_challans(id) ON DELETE CASCADE,
+        CONSTRAINT fk_dci_item FOREIGN KEY (invoice_item_id) REFERENCES invoice_items(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
 Router::add('POST', '/invoices/{id}/challans', 'S', function (Request $r) {
-    $id = (int)$r->params['id']; $inv = needRow(Db::one('SELECT id, status FROM invoices WHERE id=?', [$id]), 'Invoice');
+    challanEnsure();
+    $id = (int)$r->params['id']; $inv = needRow(Db::one('SELECT * FROM invoices WHERE id=?', [$id]), 'Invoice');
     if (!in_array($inv['status'], ['due', 'partial', 'paid'], true)) throw new ApiException('NOT_CONFIRMED', 'Challan can only be made for a confirmed invoice', 409);
-    $v = new V($r->body); $date = $v->date('challan_date') ?? date('Y-m-d'); $veh = $v->str('vehicle_no', false, 0, 40); $drv = $v->str('driver_name', false, 0, 100); $rec = $v->str('received_by', false, 0, 100); $note = $v->str('note', false, 0, 400); $v->done();
-    $cid = Db::tx(fn() => Db::insert('delivery_challans', ['challan_no' => Numbering::next('challan'), 'invoice_id' => $id, 'challan_date' => $date, 'vehicle_no' => $veh, 'driver_name' => $drv, 'received_by' => $rec, 'note' => $note, 'created_by' => Auth::id()]));
+    $v = new V($r->body); $date = $v->date('challan_date') ?? date('Y-m-d'); $veh = $v->str('vehicle_no', false, 0, 40); $drv = $v->str('driver_name', false, 0, 100); $rec = $v->str('received_by', false, 0, 100); $note = $v->str('note', false, 0, 400);
+    $given = $r->body['items'] ?? null; $v->done();
+    // remaining = invoiced - already sent on earlier challans
+    $rows = Db::all('SELECT it.id, it.quantity, COALESCE((SELECT SUM(d.quantity) FROM delivery_challan_items d WHERE d.invoice_item_id=it.id),0) AS sent FROM invoice_items it WHERE it.invoice_id=? ORDER BY it.sort_order, it.id', [$id]);
+    $remaining = []; foreach ($rows as $x) $remaining[(int)$x['id']] = round((float)$x['quantity'] - (float)$x['sent'], 3);
+    if (!array_filter($remaining, fn($q) => $q > 0.0004)) throw new ApiException('FULLY_DELIVERED', 'Every item on this invoice has already been delivered', 409);
+    $lines = [];
+    if ($given === null) { foreach ($remaining as $iid => $q) if ($q > 0.0004) $lines[$iid] = $q; }   // no list sent: deliver everything still pending
+    else {
+        if (!is_array($given)) throw new ApiException('VALIDATION', 'Items must be a list', 422, ['items' => 'Invalid']);
+        foreach ($given as $g) {
+            $iid = (int)($g['invoice_item_id'] ?? 0); $q = $g['quantity'] ?? 0;
+            if (!isset($remaining[$iid])) throw new ApiException('VALIDATION', 'Unknown invoice item', 422, ['items' => 'Unknown item']);
+            if (!is_numeric($q) || (float)$q < 0) throw new ApiException('VALIDATION', 'Quantity must be a number', 422, ['items' => 'Invalid quantity']);
+            $q = round((float)$q, 3); if ($q <= 0) continue;
+            if ($q > $remaining[$iid] + 0.0004) throw new ApiException('OVER_DELIVERY', 'Delivery quantity is more than the pending quantity (' . rtrim(rtrim(number_format($remaining[$iid], 3, '.', ''), '0'), '.') . ')', 422, ['items' => 'More than pending']);
+            $lines[$iid] = ($lines[$iid] ?? 0) + $q;
+        }
+        if (!$lines) throw new ApiException('VALIDATION', 'Enter the delivery quantity for at least one item', 422, ['items' => 'Enter a quantity']);
+    }
+    $cid = Db::tx(function () use ($id, $date, $veh, $drv, $rec, $note, $lines) {
+        $cid = Db::insert('delivery_challans', ['challan_no' => Numbering::next('challan'), 'invoice_id' => $id, 'challan_date' => $date, 'vehicle_no' => $veh, 'driver_name' => $drv, 'received_by' => $rec, 'note' => $note, 'created_by' => Auth::id()]);
+        foreach ($lines as $iid => $q) Db::insert('delivery_challan_items', ['challan_id' => $cid, 'invoice_item_id' => $iid, 'quantity' => $q]);
+        return $cid;
+    });
     Audit::log('delivery_challans', 'INSERT', $cid);
     Response::ok(Shape::challan(Db::one('SELECT * FROM delivery_challans WHERE id=?', [$cid])), null, 201);
 });
@@ -97,8 +135,19 @@ Router::add('GET', '/challans/{id}', 'S', function (Request $r) {
     $o = Shape::challan($c) + ['invoice_no' => $c['invoice_no'], 'invoice_date' => $c['invoice_date'], 'buyer_ref' => $c['buyer_ref'], 'po_no' => $c['po_no'], 'style_no' => $c['style_no']];
     $o['customer'] = Shape::customerById((int)$c['customer_id']);
     $o['company'] = Shape::company();
-    $o['items'] = array_map(fn($x) => ['description' => $x['description'], 'unit_code' => Shape::nz($x['unit_code']), 'quantity' => Shape::dec($x['quantity'], 3), 'sku' => Shape::nz($x['sku'])],
-        Db::all('SELECT description, unit_code, quantity, (SELECT v.sku FROM product_variants v WHERE v.id=invoice_items.variant_id) AS sku FROM invoice_items WHERE invoice_id=? ORDER BY sort_order, id', [$c['invoice_id']]));
+    challanEnsure();
+    $own = Db::all('SELECT d.invoice_item_id, d.quantity AS qty, it.description, it.unit_code, it.quantity AS ordered, (SELECT v.sku FROM product_variants v WHERE v.id=it.variant_id) AS sku,
+            (SELECT COALESCE(SUM(d2.quantity),0) FROM delivery_challan_items d2 WHERE d2.invoice_item_id=d.invoice_item_id AND d2.challan_id <= d.challan_id) AS upto
+        FROM delivery_challan_items d JOIN invoice_items it ON it.id=d.invoice_item_id WHERE d.challan_id=? ORDER BY it.sort_order, it.id', [(int)$c['id']]);
+    if ($own) {
+        // Partial-delivery challan: shows what is on THIS challan, plus how much of each line is delivered so far.
+        $o['items'] = array_map(fn($x) => ['description' => $x['description'], 'unit_code' => Shape::nz($x['unit_code']), 'quantity' => Shape::dec($x['qty'], 3), 'sku' => Shape::nz($x['sku']),
+            'ordered_qty' => Shape::dec($x['ordered'], 3), 'delivered_to_date' => Shape::dec($x['upto'], 3), 'balance_qty' => Shape::dec(max((float)$x['ordered'] - (float)$x['upto'], 0), 3)], $own);
+    } else {
+        // Challan made before partial deliveries existed: lists every invoice item, as it always did.
+        $o['items'] = array_map(fn($x) => ['description' => $x['description'], 'unit_code' => Shape::nz($x['unit_code']), 'quantity' => Shape::dec($x['quantity'], 3), 'sku' => Shape::nz($x['sku'])],
+            Db::all('SELECT description, unit_code, quantity, (SELECT v.sku FROM product_variants v WHERE v.id=invoice_items.variant_id) AS sku FROM invoice_items WHERE invoice_id=? ORDER BY sort_order, id', [$c['invoice_id']]));
+    }
     Response::ok($o);
 });
 
