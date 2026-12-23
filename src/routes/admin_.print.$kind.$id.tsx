@@ -166,19 +166,23 @@ function PrintPage() {
             {d.lines && (
               <table className="mt-5 w-full" style={{ borderCollapse: "collapse" }}>
                 <thead><tr style={{ background: GREEN, color: "#fff", textAlign: "left" }}>
-                  <th style={{ padding: "7px 8px", width: 28 }}>#</th><th style={{ padding: "7px 8px" }}>Item</th><th style={{ padding: "7px 8px", textAlign: "right" }}>{d.partial ? "This delivery" : "Qty"}</th><th style={{ padding: "7px 8px" }}>Unit</th>
-                  {d.partial && <><th style={{ padding: "7px 8px", textAlign: "right" }}>Ordered</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Delivered so far</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Pending</th></>}
+                  <th style={{ padding: "7px 8px", width: 28 }}>#</th><th style={{ padding: "7px 8px" }}>Item</th>{d.partial ? <><th style={{ padding: "7px 8px", textAlign: "right" }}>Order Qty</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Delivery Qty</th><th style={{ padding: "7px 8px" }}>Unit</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Total Delivery Qty</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Pending</th></> : <><th style={{ padding: "7px 8px", textAlign: "right" }}>Qty</th><th style={{ padding: "7px 8px" }}>Unit</th></>}
                   {d.priced && <><th style={{ padding: "7px 8px", textAlign: "right" }}>Rate</th><th style={{ padding: "7px 8px", textAlign: "right" }}>Amount</th></>}</tr></thead>
                 <tbody>{d.lines.map((l, i) => (
                   <tr key={i} style={{ background: i % 2 ? SOFT : "#fff", borderBottom: "1px solid #ece8dc" }}>
                     <td style={{ padding: "6px 8px" }}>{i + 1}</td>
                     <td style={{ padding: "6px 8px" }} lang="bn">{itemLabel(l)}{l.discount_percent && Number(l.discount_percent) > 0 ? ` (−${Number(l.discount_percent)}%)` : ""}</td>
-                    <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.quantity)}</td><td style={{ padding: "6px 8px" }}>{l.unit_code}</td>
-                    {d.partial && <><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.ordered_qty ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.delivered_to_date ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatQty(l.balance_qty ?? "0")}</td></>}
+                    {d.partial ? <>
+                      <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.ordered_qty ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatQty(l.quantity)}</td><td style={{ padding: "6px 8px" }}>{l.unit_code}</td>
+                      <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.delivered_to_date ?? "0")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatQty(l.balance_qty ?? "0")}</td></> : <>
+                      <td style={{ padding: "6px 8px", textAlign: "right" }}>{formatQty(l.quantity)}</td><td style={{ padding: "6px 8px" }}>{l.unit_code}</td></>}
                     {d.priced && <><td style={{ padding: "6px 8px", textAlign: "right" }}>{formatBDT(l.rate, { decimals: true }).replace("৳ ", "")}</td><td style={{ padding: "6px 8px", textAlign: "right", fontWeight: 600 }}>{formatBDT(l.amount, { decimals: true }).replace("৳ ", "")}</td></>}
                   </tr>))}</tbody>
                 <tfoot><tr style={{ borderTop: `2px solid ${GREEN}`, fontWeight: 700 }}>
-                  <td colSpan={2} style={{ padding: "7px 8px", textAlign: "right" }}>Total Qty</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(totalQty ?? "0")}</td><td colSpan={d.priced ? 3 : d.partial ? 4 : 1} />
+                  {d.partial && d.lines ? <>
+                    <td colSpan={2} style={{ padding: "7px 8px", textAlign: "right" }}>Total</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(addQty(...d.lines.map((l) => l.ordered_qty ?? "0")))}</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(totalQty ?? "0")}</td><td />
+                    <td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(addQty(...d.lines.map((l) => l.delivered_to_date ?? "0")))}</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(addQty(...d.lines.map((l) => l.balance_qty ?? "0")))}</td></> : <>
+                    <td colSpan={2} style={{ padding: "7px 8px", textAlign: "right" }}>Total Qty</td><td style={{ padding: "7px 8px", textAlign: "right" }}>{formatQty(totalQty ?? "0")}</td><td colSpan={d.priced ? 3 : 1} /></>}
                 </tr></tfoot>
               </table>
             )}

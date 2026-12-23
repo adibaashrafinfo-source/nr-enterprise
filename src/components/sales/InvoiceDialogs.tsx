@@ -126,13 +126,16 @@ export function ChallanDialog({ open, onOpenChange, invoice, onDone }: { open: b
     <FormDialog open={open} onOpenChange={onOpenChange} title={`Delivery challan — ${invoice.invoice_no}`} description="Enter how many pieces go out on this challan. The rest stays pending for the next delivery." onSubmit={() => void submit()} submitting={saving} submitLabel="Create challan">
       <div className="mb-4 overflow-x-auto rounded-xl border">
         <table className="w-full min-w-[460px] text-sm">
-          <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">Item</th><th className="p-2 text-right">Ordered</th><th className="p-2 text-right">Delivered</th><th className="p-2 text-right">Pending</th><th className="p-2 text-right">Deliver now</th></tr></thead>
-          <tbody>{invoice.items.filter((l) => l.id).map((l) => (
-            <tr key={l.id} className="border-t">
-              <td className="p-2">{l.description}</td><td className="p-2 text-right tabular-nums">{formatQty(l.quantity)}</td><td className="p-2 text-right tabular-nums">{formatQty(l.delivered_qty ?? "0")}</td>
-              <td className="p-2 text-right font-semibold tabular-nums">{formatQty(fromScaled(pendingOf(l), 3))}</td>
-              <td className="p-2 text-right"><Input aria-label={`Deliver now: ${l.description}`} className="ml-auto h-8 w-28 text-right" inputMode="decimal" disabled={pendingOf(l) === 0n} value={qty[l.id as number] ?? ""} onChange={(e) => setQty({ ...qty, [l.id as number]: e.target.value })} /></td>
-            </tr>))}</tbody>
+          <thead className="bg-muted/60 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">Item</th><th className="p-2 text-right">Order Qty</th><th className="p-2 text-right">Delivery Qty</th><th className="p-2">Unit</th><th className="p-2 text-right">Total Delivery Qty</th><th className="p-2 text-right">Pending</th></tr></thead>
+          <tbody>{invoice.items.filter((l) => l.id).map((l) => {
+            const now = /^\d+(\.\d{1,3})?$/.test((qty[l.id as number] ?? "").trim() || "0") ? toScaled((qty[l.id as number] ?? "").trim() || "0") : 0n;
+            const total = toScaled(l.delivered_qty ?? "0") + now; const pend = toScaled(l.quantity) > total ? toScaled(l.quantity) - total : 0n;
+            return (
+              <tr key={l.id} className="border-t">
+                <td className="p-2">{l.description}</td><td className="p-2 text-right tabular-nums">{formatQty(l.quantity)}</td>
+                <td className="p-2 text-right"><Input aria-label={`Delivery Qty: ${l.description}`} className="ml-auto h-8 w-28 text-right" inputMode="decimal" disabled={pendingOf(l) === 0n} value={qty[l.id as number] ?? ""} onChange={(e) => setQty({ ...qty, [l.id as number]: e.target.value })} /></td>
+                <td className="p-2">{l.unit_code}</td><td className="p-2 text-right tabular-nums">{formatQty(fromScaled(total, 3))}</td><td className="p-2 text-right font-semibold tabular-nums">{formatQty(fromScaled(pend, 3))}</td>
+              </tr>); })}</tbody>
         </table>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
