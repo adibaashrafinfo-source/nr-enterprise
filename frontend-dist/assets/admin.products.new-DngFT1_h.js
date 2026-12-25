@@ -1,0 +1,1 @@
+import{o as e}from"./useSelector-gdH3LfYg.js";import{bt as t}from"./index-DvkWZGVd.js";import{t as n}from"./ProductEditor-Bdl7rDtH.js";import{o as r}from"./shared-CpWVTNTd.js";var i=e();function a(){let{canEdit:e,ready:a}=r();return a&&!e?(0,i.jsx)(t,{to:`/admin/products`}):(0,i.jsx)(n,{})}export{a as component};

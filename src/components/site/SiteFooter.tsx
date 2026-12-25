@@ -54,7 +54,10 @@ export function SiteFooter() {
       <div className="relative border-t border-on-dark/15">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-5 pb-24 text-xs opacity-70 md:pb-5">
           <p>© {new Date().getFullYear()} {content.text("footer.copyright")}</p>
-          <Link to="/admin/login" className="hover:underline">Admin login</Link>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Design by: <a href="https://abrarit.com" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">AbrarIT</a></span>
+            <Link to="/admin/login" className="hover:underline">Admin login</Link>
+          </p>
         </div>
       </div>
     </footer>

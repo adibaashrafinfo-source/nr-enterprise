@@ -1,0 +1,1 @@
+import{o as e}from"./useSelector-gdH3LfYg.js";import{yt as t}from"./index-DvkWZGVd.js";import{o as n,t as r}from"./shared-CpWVTNTd.js";var i=e();function a(){let{canEdit:e}=n();return(0,i.jsxs)(i.Fragment,{children:[(0,i.jsx)(r,{canEdit:e}),(0,i.jsx)(t,{})]})}export{a as component};
